@@ -23,6 +23,23 @@ class Policy:  # pylint: disable=too-few-public-methods
             for role in assigned
         )
 
+    def allows_panel(self, user, path, panel):
+        """Dashboard-only roles expose assigned dashboards and the access profile."""
+        if panel.get("component_name") == "lovelace":
+            return self.allows(user, path)
+        if path == "oidc-my-access":
+            return True
+        if not self.enabled or getattr(user, "is_owner", False):
+            return True
+        scopes = [
+            self.scopes.get(role, "dashboard_only")
+            for role in self.assigned_roles(user)
+            if role in self.roles
+        ]
+        return any(scope in {"read_only", "user", "admin"} for scope in scopes) or (
+            user.is_admin and not scopes
+        )
+
     def assigned_roles(self, user):
         """Resolve direct and current OIDC group assignments."""
         assigned = set(self.users.get(user.id, []))
@@ -81,8 +98,7 @@ def wrap_handler(command, original, policy):
                 return {
                     key: value
                     for key, value in panels.items()
-                    if value.get("component_name") != "lovelace"
-                    or policy.allows(user, key)
+                    if policy.allows_panel(user, key, value)
                 }
 
             connection = FilteredConnection(connection, message["id"], filter_panels)

@@ -46,7 +46,7 @@ The page is available to non-admin users even when no dashboards are assigned. I
 
 ## Global permissions per dashboard role
 
-The role editor offers **Dashboard only**, **Read only**, **User** and **Administrator**. Existing roles default to Dashboard only and retain existing HA permissions. Selecting another scope replaces assigned users' instance-wide HA groups while RBAC is enabled; it is not limited to the role's dashboards.
+The role editor offers **Dashboard only**, **Read only**, **User** and **Administrator**. Existing roles default to Dashboard only and retain existing HA permissions. Dashboard only shows assigned dashboards and My access in the sidebar, hiding HA system panels such as Energy, Activity, History and Media. A matching User or Read only role retains HA system panels; an Administrator role and the owner retain all panels allowed by HA. A dashboard-only assignment also hides system panels for an existing HA administrator while retaining their underlying privileges. Sidebar hiding does not block system-panel APIs. Selecting another scope replaces assigned users' instance-wide HA groups while RBAC is enabled; it is not limited to the role's dashboards.
 
 The highest matching scope wins: Administrator → User → Read only. The owner and system-generated users are excluded. Administrator grants full HA access and bypasses dashboard restrictions. Read only uses HA's built-in read-only group to deny control operations. Group-based scopes are applied at OIDC login; direct assignments and role edits are applied immediately.
 
@@ -70,7 +70,7 @@ Existing original-plugin YAML login configurations remain supported. The combine
 
 ## Limits
 
-Dashboard restrictions alone do not restrict entity states, history or service calls. The Read only global scope additionally enforces HA’s built-in control restrictions; other HA panels retain existing HA permissions. The guards use internal Home Assistant WebSocket APIs. Unsupported handler interfaces fail integration setup; HA itself continues without those guards. Check setup logs and access after upgrades. Test allowed dashboards, forbidden direct URLs and direct `lovelace/config` requests before production use.
+Dashboard restrictions alone do not restrict entity states, history or service calls. The Read only global scope additionally enforces HA’s built-in control restrictions; other HA panels retain existing HA permissions, while Dashboard only hides their sidebar entries. The guards use internal Home Assistant WebSocket APIs. Unsupported handler interfaces fail integration setup; HA itself continues without those guards. Check setup logs and access after upgrades. Test allowed dashboards, forbidden direct URLs and direct `lovelace/config` requests before production use.
 
 This fork has automated tests against Home Assistant 2026.11. It still requires validation on your own running HA instance with your identity provider.
 

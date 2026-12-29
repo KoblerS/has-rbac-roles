@@ -198,7 +198,7 @@ class DashboardRBACOptionsFlow(config_entries.OptionsFlow):
                     options=[
                         {
                             "value": "dashboard_only",
-                            "label": "Dashboard only (keep existing HA permissions)",
+                            "label": "Dashboard only (assigned dashboards in sidebar)",
                         },
                         {
                             "value": "read_only",

@@ -73,7 +73,7 @@ class AccessTests(unittest.TestCase):
         handler(None, self.connection, message)
         self.assertEqual(len(calls), 1)
 
-    def test_panels_filters_message_and_preserves_other_panels(self):
+    def test_panels_filters_message_for_dashboard_only(self):
         panels = {
             "dashboard-child": {"component_name": "lovelace"},
             "dashboard-secret": {"component_name": "lovelace"},
@@ -89,9 +89,41 @@ class AccessTests(unittest.TestCase):
             None, self.connection, {"id": 1}
         )
         self.assertEqual(
-            set(self.connection.responses[0]["result"]), {"dashboard-child", "config"}
+            set(self.connection.responses[0]["result"]), {"dashboard-child"}
         )
         self.assertIn("dashboard-secret", panels)
+
+    def test_dashboard_only_hides_system_panels_but_keeps_profile(self):
+        panels = {
+            name: {"component_name": name}
+            for name in ["energy", "activity", "history", "media-browser", "config"]
+        }
+        panels["oidc-my-access"] = {"component_name": "custom"}
+        panels["dashboard-child"] = {"component_name": "lovelace"}
+        panels["secret"] = {"component_name": "lovelace"}
+
+        def original(hass, connection, message):
+            connection.send_result(1, panels)
+
+        handler = module.wrap_handler("get_panels", original, self.policy)
+        handler(None, self.connection, {"id": 1})
+        self.assertEqual(
+            set(self.connection.responses[-1][1]), {"dashboard-child", "oidc-my-access"}
+        )
+        self.policy.scopes = {"child": "user"}
+        handler(None, self.connection, {"id": 1})
+        self.assertIn("energy", self.connection.responses[-1][1])
+        self.assertNotIn("secret", self.connection.responses[-1][1])
+        self.policy.scopes = {"child": "read_only"}
+        handler(None, self.connection, {"id": 1})
+        self.assertIn("history", self.connection.responses[-1][1])
+        self.connection.user.is_admin = True
+        self.policy.scopes = {"child": "dashboard_only"}
+        handler(None, self.connection, {"id": 1})
+        self.assertNotIn("energy", self.connection.responses[-1][1])
+        self.policy.scopes = {"child": "admin"}
+        handler(None, self.connection, {"id": 1})
+        self.assertEqual(set(self.connection.responses[-1][1]), set(panels))
 
     def test_dashboard_list_filters_send_result(self):
         def original(hass, connection, message):
