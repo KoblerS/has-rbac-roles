@@ -40,6 +40,32 @@ class Policy:  # pylint: disable=too-few-public-methods
             user.is_admin and not scopes
         )
 
+    def filter_panels(self, user, panels):
+        """Hide unauthorized panels while retaining HA's default routing anchors."""
+        visible = {
+            key: value
+            for key, value in panels.items()
+            if self.allows_panel(user, key, value)
+        }
+        fallback = next(
+            (
+                panel
+                for panel in visible.values()
+                if panel.get("component_name") == "lovelace"
+            ),
+            visible.get("oidc-my-access"),
+        )
+        if fallback is not None:
+            # The HA router resolves default user/system preferences through
+            # home (new HA) or lovelace (older HA). Removing both can make
+            # getDefaultPanel return undefined and crash beforeRender.
+            # Hidden aliases point at an existing allowed route. They do not
+            # grant access to the original home/lovelace dashboard APIs.
+            for key in ("home", "lovelace"):
+                if key not in visible:
+                    visible[key] = {**fallback, "title": None, "show_in_sidebar": False}
+        return visible
+
     def assigned_roles(self, user):
         """Resolve direct and current OIDC group assignments."""
         assigned = set(self.users.get(user.id, []))
@@ -93,15 +119,11 @@ def wrap_handler(command, original, policy):
                 )
                 return None
         elif command == "get_panels":
-
-            def filter_panels(panels):
-                return {
-                    key: value
-                    for key, value in panels.items()
-                    if policy.allows_panel(user, key, value)
-                }
-
-            connection = FilteredConnection(connection, message["id"], filter_panels)
+            connection = FilteredConnection(
+                connection,
+                message["id"],
+                lambda panels: policy.filter_panels(user, panels),
+            )
         elif command == "lovelace/dashboards/list":
             connection = FilteredConnection(
                 connection,

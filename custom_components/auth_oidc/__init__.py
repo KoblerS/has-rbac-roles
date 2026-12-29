@@ -76,6 +76,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     # Convert config entry format to internal format
     my_config = convert_ui_config_entry_to_internal_format(config_data)
 
+    await async_setup_profile(hass)
     await async_setup_rbac(hass, entry)
     await _setup_oidc_provider(hass, my_config)
     return True

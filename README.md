@@ -34,7 +34,7 @@ Open **Configure** on the integration:
 
 RBAC is disabled by default for new installations and original-plugin upgrades. When enabled, users with no matching roles cannot access Lovelace dashboards. Administrators and the owner always retain full dashboard access. Deleting a role removes its user and group assignments without changing other roles. The wildcard **All dashboards (including future dashboards)** also includes dashboards added later.
 
-Backend permission changes take effect on subsequent requests. Panel updates are announced to clients; reload the browser if navigation remains stale. Already downloaded configuration is not erased. Set an allowed dashboard as a user's default if Overview is restricted.
+Backend permission changes take effect on subsequent requests. Panel updates are announced to clients; reload the browser if navigation remains stale. Already downloaded configuration is not erased. If the saved default dashboard is restricted, opening HA falls back to an allowed dashboard or My access. You can still select an allowed dashboard as your preferred default.
 
 ## View your current groups and access
 

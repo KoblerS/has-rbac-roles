@@ -89,7 +89,8 @@ class AccessTests(unittest.TestCase):
             None, self.connection, {"id": 1}
         )
         self.assertEqual(
-            set(self.connection.responses[0]["result"]), {"dashboard-child"}
+            set(self.connection.responses[0]["result"]) - {"home", "lovelace"},
+            {"dashboard-child"},
         )
         self.assertIn("dashboard-secret", panels)
 
@@ -108,7 +109,8 @@ class AccessTests(unittest.TestCase):
         handler = module.wrap_handler("get_panels", original, self.policy)
         handler(None, self.connection, {"id": 1})
         self.assertEqual(
-            set(self.connection.responses[-1][1]), {"dashboard-child", "oidc-my-access"}
+            set(self.connection.responses[-1][1]) - {"home", "lovelace"},
+            {"dashboard-child", "oidc-my-access"},
         )
         self.policy.scopes = {"child": "user"}
         handler(None, self.connection, {"id": 1})
@@ -123,7 +125,36 @@ class AccessTests(unittest.TestCase):
         self.assertNotIn("energy", self.connection.responses[-1][1])
         self.policy.scopes = {"child": "admin"}
         handler(None, self.connection, {"id": 1})
-        self.assertEqual(set(self.connection.responses[-1][1]), set(panels))
+        self.assertEqual(
+            set(self.connection.responses[-1][1]) - {"home", "lovelace"}, set(panels)
+        )
+
+    def test_default_route_falls_back_to_allowed_dashboard_or_access_profile(self):
+        panels = {
+            "home": {"component_name": "home", "url_path": "home"},
+            "lovelace": {"component_name": "lovelace", "url_path": "lovelace"},
+            "dashboard-child": {
+                "component_name": "lovelace",
+                "url_path": "dashboard-child",
+            },
+            "oidc-my-access": {
+                "component_name": "custom",
+                "url_path": "oidc-my-access",
+            },
+        }
+        filtered = self.policy.filter_panels(self.connection.user, panels)
+        for key in ("home", "lovelace"):
+            self.assertEqual(filtered[key]["url_path"], "dashboard-child")
+            self.assertFalse(filtered[key]["show_in_sidebar"])
+            self.assertIn(filtered[key]["url_path"], filtered)
+        self.assertFalse(self.policy.allows(self.connection.user, "lovelace"))
+        self.policy.users = {}
+        filtered = self.policy.filter_panels(self.connection.user, panels)
+        for key in ("home", "lovelace"):
+            self.assertEqual(filtered[key]["url_path"], "oidc-my-access")
+            self.assertFalse(filtered[key]["show_in_sidebar"])
+        self.assertNotIn("home", [panel["url_path"] for panel in filtered.values()])
+        self.assertEqual(panels["home"]["url_path"], "home")
 
     def test_dashboard_list_filters_send_result(self):
         def original(hass, connection, message):

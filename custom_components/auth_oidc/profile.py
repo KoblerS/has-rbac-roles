@@ -1,8 +1,10 @@
 """Authenticated, self-only access information and a native HA sidebar panel."""
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from homeassistant.components import frontend, panel_custom, websocket_api
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 
 from .rbac import KEY, groups_for_user, groups_known
@@ -92,6 +94,15 @@ async def async_setup_profile(hass):
     """Register a non-admin panel and a WebSocket command without user selectors."""
     if hass.data.get("auth_oidc_profile_registered"):
         return
+    await hass.http.async_register_static_paths(
+        [
+            StaticPathConfig(
+                "/static/auth_oidc/profile.js",
+                str(Path(__file__).parent / "static/profile.js"),
+                True,
+            )
+        ]
+    )
     websocket_api.async_register_command(hass, websocket_profile)
     await panel_custom.async_register_panel(
         hass,
