@@ -103,6 +103,7 @@ INTEGRATION_DIR = Path(__file__).parent.parent
 # Static files that are in the repository
 SOURCE_STATIC_FILES = {
     "/static/auth_oidc/icon.png": [str(INTEGRATION_DIR / "brand/icon.png"), True],
+    "/static/auth_oidc/profile.js": [str(INTEGRATION_DIR / "static/profile.js"), True],
     "/static/auth_oidc/device.js": [str(INTEGRATION_DIR / "static/device.js"), True],
 }
 

@@ -36,6 +36,14 @@ RBAC is disabled by default for new installations and original-plugin upgrades. 
 
 Backend permission changes take effect on subsequent requests. Panel updates are announced to clients; reload the browser if navigation remains stale. Already downloaded configuration is not erased. Set an allowed dashboard as a user's default if Overview is restricted.
 
+## View your current groups and access
+
+Open **My access** in the HA sidebar (or `/oidc-my-access`). This self-service page shows your own OIDC groups, matching RBAC roles and assignment sources, current HA permissions and allowed dashboards. Click **Refresh** after editing roles or signing in again.
+
+Groups reflect the last successful OIDC sign-in during this HA runtime. The page distinguishes a missing fresh login, an account without OIDC credentials, and a successful login that supplied no groups. It also indicates when an allowed dashboard is hidden by HA's administrator-only or sidebar setting.
+
+The page is available to non-admin users even when no dashboards are assigned. Its authenticated WebSocket command returns only the current user's data and never tokens, client secrets or other users' profiles. It is a dedicated sidebar page, not a modification of Home Assistant's built-in profile screen.
+
 ## Global permissions per dashboard role
 
 The role editor offers **Dashboard only**, **Read only**, **User** and **Administrator**. Existing roles default to Dashboard only and retain existing HA permissions. Selecting another scope replaces assigned users' instance-wide HA groups while RBAC is enabled; it is not limited to the role's dashboards.

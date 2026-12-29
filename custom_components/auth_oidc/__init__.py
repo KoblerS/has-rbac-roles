@@ -34,6 +34,7 @@ from .endpoints import (
 )
 from .endpoints.auth_providers import take_over_auth_providers
 from .endpoints.authorize import take_over_authorize_page
+from .profile import async_setup_profile
 from .provider import OpenIDAuthProvider, has_login_hook
 from .rbac import async_setup_rbac
 from .runtime import LiveOIDC, create_client
@@ -191,6 +192,7 @@ async def _setup_oidc_provider(hass: HomeAssistant, my_config: dict):
         OIDCDeviceConfirmView(state_store, provider.name, force_https)
     )
 
+    await async_setup_profile(hass)
     _LOGGER.info("Registered OIDC views")
 
     take_over_authorize_page(
