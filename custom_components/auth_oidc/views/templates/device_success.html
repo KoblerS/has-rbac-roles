@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('device_success.title') }}{% endblock %}
+{% block head %}
+{{ super() }}
+{% endblock %}
+{% block content %}
+{% import "_alert.html" as ui %}
+<div class="text-center">
+    {% if cancelled %}
+        <h1 class="mb-4 text-3xl font-normal">{{ t('device_success.cancelled_heading') }}</h1>
+        {% call ui.alert('info') %}<span id="mobile-cancelled-message">{{ t('device_success.cancelled_message') }}</span>{% endcall %}
+    {% else %}
+        <h1 class="mb-4 text-3xl font-normal">{{ t('device_success.heading') }}</h1>
+        {% call ui.alert('success') %}<span id="mobile-success-message">{{ t('device_success.message') }}</span>{% endcall %}
+    {% endif %}
+</div>
+{% endblock %}

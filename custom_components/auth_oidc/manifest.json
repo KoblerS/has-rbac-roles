@@ -1,0 +1,24 @@
+{
+  "domain": "auth_oidc",
+  "name": "OpenID Connect & Dashboard RBAC",
+  "codeowners": [
+    "@KoblerS"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "auth",
+    "http",
+    "frontend",
+    "lovelace",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/KoblerS/hass-oidc-rbac",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/KoblerS/hass-oidc-rbac/issues",
+  "requirements": [
+    "aiofiles",
+    "joserfc"
+  ],
+  "version": "0.4.0"
+}

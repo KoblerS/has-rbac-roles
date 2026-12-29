@@ -1,0 +1,71 @@
+# OpenID Connect & Dashboard RBAC
+
+One Home Assistant integration for OpenID Connect/SSO login and dashboard access control. Built on [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth) by Christiaan Goossens, with its provider setup wizard, discovery/JWKS checks and login pages, extended with dashboard roles and multiple OIDC groups per Home Assistant role.
+
+## Features
+
+- Guided provider setup for Authentik, Authelia, Pocket ID and generic OIDC.
+- Existing token verification, PKCE, user linking and device sign-in from upstream.
+- Multiple administrator, user and read-only groups; any exact match is sufficient.
+- One **Configure** menu for authentication settings, dashboard roles and RBAC activation.
+- Add, rename, edit and delete roles; select dashboards, users and OIDC groups.
+- Combine direct user assignments and group assignments across multiple roles.
+- Apply dashboard permission changes without restarting HA.
+- Filter Lovelace navigation and reject unauthorized dashboard configuration API requests.
+
+## Install
+
+Requires Home Assistant **2026.11 or newer**. Copy `custom_components/auth_oidc` into your HA `/config/custom_components` directory, restart HA, then open **Settings → Devices & services → Add integration → OpenID Connect & Dashboard RBAC**.
+
+Register your OIDC client with callback URL `<your HA URL>/auth/oidc/callback`. Follow the wizard to validate discovery, enter client credentials, configure groups and choose user linking behavior. Keep a working local administrator login while testing the setup.
+
+The code includes the generated login-page stylesheet. HACS can install this repository as a custom repository of type **Integration** when it is accessible to your HACS installation. Private repositories require authenticated access.
+
+## Configure dashboards without YAML
+
+Open **Configure** on the integration:
+
+1. **Add role**: enter a name, select dashboards and assign users or exact OIDC group names.
+2. Add further roles as needed; users receive the union of their roles' permissions.
+3. **Enable or disable dashboard RBAC**: enable enforcement after configuring assignments.
+4. Use **Edit role and user assignments** or **Delete role** to change access later.
+
+RBAC is disabled by default for new installations and original-plugin upgrades. When enabled, users with no matching roles cannot access Lovelace dashboards. Administrators and the owner always retain full dashboard access. Deleting a role removes its user and group assignments without changing other roles. The wildcard **All dashboards (including future dashboards)** also includes dashboards added later.
+
+Backend permission changes take effect on subsequent requests. Panel updates are announced to clients; reload the browser if navigation remains stale. Already downloaded configuration is not erased. Set an allowed dashboard as a user's default if Overview is restricted.
+
+## OIDC groups and Home Assistant roles
+
+**Authentication settings** controls HA's administrator, user and read-only roles. Each field accepts multiple exact, case-sensitive group names. Empty user groups allow all users admitted by your identity provider; configure admission restrictions there if needed. Administrator takes precedence over read-only, then user. Authentication changes need a HA restart. As in upstream, HA account roles are assigned when the account is first created; editing a mapping does not automatically change existing HA administrators.
+
+Dashboard roles are independent of these HA roles. For example, user access groups may be `family` and `visitors`, while dashboard role `Guest` is assigned to OIDC group `visitors` and only permits `dashboard-guest`.
+
+Groups are taken directly from validated OIDC login details, using the provider's configured group claim. No optional adapter or second plugin is needed. Membership metadata is kept in memory: users must sign in through OIDC again after a HA restart or upgrade. Group changes refresh at the next OIDC login; refreshing HA access tokens does not query your identity provider. Manual dashboard assignments continue independently.
+
+## Upgrade from the original OIDC plugin and standalone Dashboard RBAC
+
+This distribution intentionally retains domain **`auth_oidc`**, provider identity and callback URLs to preserve existing credentials and configuration entries. It **replaces** the original OIDC integration. Do not install or enable both distributions, and remove the original from HACS management so its updates do not overwrite this version. Replace the original `custom_components/auth_oidc` directory with this version and restart HA; keep its existing configuration entry.
+
+If standalone **Dashboard RBAC** is installed, disable its configuration entry first and keep the entry temporarily so its settings can be imported. Remove its `dashboard_rbac:` YAML block if present; a YAML-only installation must first save its assignments separately. After replacing the OIDC integration and restarting, this integration imports a retained standalone entry's roles, users and group mappings once, with RBAC enabled. Verify the imported assignments, then remove the standalone entry and `/config/custom_components/dashboard_rbac`. Running both guards simultaneously is rejected.
+
+Existing original-plugin YAML login configurations remain supported. The combined dashboard editor requires an OIDC UI configuration entry; advanced YAML-only installations must move their login setup to the UI before using dashboard role management. See [upstream configuration documentation](docs/configuration.md) for advanced OIDC settings. Our YAML HA role mappings additionally accept lists of group names.
+
+## Limits
+
+Dashboard RBAC is not complete guest isolation. Entity states, history and service calls are unaffected; other HA panels retain existing HA permissions. The guards use internal Home Assistant WebSocket APIs. Unsupported handler interfaces fail integration setup; HA itself continues without those guards. Check setup logs and access after upgrades. Test allowed dashboards, forbidden direct URLs and direct `lovelace/config` requests before production use.
+
+This fork has automated tests against Home Assistant 2026.11. It still requires validation on your own running HA instance with your identity provider.
+
+## Development and attribution
+
+```sh
+uv sync
+bash scripts/fix
+bash scripts/check
+bash scripts/test
+npm ci
+npm test
+npm run css
+```
+
+The original MIT copyright and permission notice is retained in [LICENSE.md](LICENSE.md). [NOTICE.md](NOTICE.md) records the imported source revision. This is an independent fork maintained by KoblerS.

@@ -1,0 +1,58 @@
+[project]
+name = "hass-oidc-rbac"
+version = "0.4.0"
+description = "OpenID Connect authentication and dashboard RBAC for Home Assistant"
+authors = [
+    { name = "Christiaan Goossens", email = "contact@christiaangoossens.nl" }
+]
+license = "MIT"
+dependencies = [
+    "aiofiles~=25.1",
+    "jinja2~=3.1",
+    "joserfc~=1.8.0",
+]
+readme = "README.md"
+requires-python = "~=3.14.5"
+
+[dependency-groups]
+dev = [
+    "home-assistant-frontend==20261028.8",
+    "homeassistant~=2026.11",
+    "pylint~=4.0",
+    "pyright[nodejs]~=1.1",
+    "pytest~=9.0.3",
+    "pytest-asyncio~=1.4.0",
+    "pytest-cov~=7.1.0",
+    "pytest-homeassistant~=2026.11.0",
+    "ruff~=0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+managed = true
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["custom_components/auth_oidc"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
+addopts = "-p no:respx --cov=custom_components --cov-fail-under=95"
+log_level = "DEBUG"
+
+[tool.pyright]
+include = ["custom_components"]
+venvPath = "."
+venv = ".venv"
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+ignore = ["PLC0414"]

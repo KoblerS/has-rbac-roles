@@ -1,0 +1,123 @@
+import importlib.util
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+spec = importlib.util.spec_from_file_location(
+    "policy", Path(__file__).parents[2] / "custom_components/auth_oidc/rbac/policy.py"
+)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+class Connection:
+    def __init__(self, admin=False):
+        self.user = SimpleNamespace(id="child", is_admin=admin)
+        self.responses = []
+
+    def send_result(self, *args):
+        self.responses.append(args)
+
+    def send_message(self, message):
+        self.responses.append(message)
+
+    def send_error(self, *args):
+        self.responses.append(args)
+
+
+class AccessTests(unittest.TestCase):
+    def setUp(self):
+        self.policy = module.Policy(
+            {
+                "roles": {"child": ["dashboard-child"], "overview": ["lovelace"]},
+                "users": {"child": ["child"]},
+            }
+        )
+        self.connection = Connection()
+
+    def test_denied_config_never_reaches_backend(self):
+        def original(*args):
+            self.fail("Forbidden config reached HA")
+
+        for command in (
+            "lovelace/config",
+            "lovelace/config/save",
+            "lovelace/config/delete",
+        ):
+            handler = module.wrap_handler(command, original, self.policy)
+            for path in (None, "dashboard-secret", "dashboard-child/secret"):
+                handler(None, self.connection, {"id": 1, "url_path": path})
+                self.assertEqual(self.connection.responses[-1][1], "unauthorized")
+
+    def test_allowed_config_delegates(self):
+        calls = []
+        handler = module.wrap_handler(
+            "lovelace/config", lambda *args: calls.append(args), self.policy
+        )
+        handler(None, self.connection, {"id": 1, "url_path": "dashboard-child"})
+        self.assertEqual(len(calls), 1)
+
+    def test_existing_handler_enforces_live_role_changes(self):
+        calls = []
+        handler = module.wrap_handler(
+            "lovelace/config", lambda *args: calls.append(args), self.policy
+        )
+        message = {"id": 1, "url_path": "dashboard-child"}
+        handler(None, self.connection, message)
+        self.policy.roles = {"child": []}
+        handler(None, self.connection, message)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(self.connection.responses[-1][1], "unauthorized")
+        self.policy.roles = {"child": ["dashboard-child"]}
+        self.policy.users = {}
+        handler(None, self.connection, message)
+        self.assertEqual(len(calls), 1)
+
+    def test_panels_filters_message_and_preserves_other_panels(self):
+        panels = {
+            "dashboard-child": {"component_name": "lovelace"},
+            "dashboard-secret": {"component_name": "lovelace"},
+            "config": {"component_name": "config"},
+        }
+
+        def original(hass, connection, message):
+            connection.send_message(
+                {"id": 1, "type": "result", "success": True, "result": panels}
+            )
+
+        module.wrap_handler("get_panels", original, self.policy)(
+            None, self.connection, {"id": 1}
+        )
+        self.assertEqual(
+            set(self.connection.responses[0]["result"]), {"dashboard-child", "config"}
+        )
+        self.assertIn("dashboard-secret", panels)
+
+    def test_dashboard_list_filters_send_result(self):
+        def original(hass, connection, message):
+            connection.send_result(
+                1, [{"url_path": "dashboard-child"}, {"url_path": "secret"}]
+            )
+
+        module.wrap_handler("lovelace/dashboards/list", original, self.policy)(
+            None, self.connection, {"id": 1}
+        )
+        self.assertEqual(
+            self.connection.responses, [(1, [{"url_path": "dashboard-child"}])]
+        )
+
+    def test_admin_unknown_user_and_role_union(self):
+        self.assertTrue(self.policy.allows(Connection(True).user, "secret"))
+        self.assertFalse(
+            self.policy.allows(
+                SimpleNamespace(id="unknown", is_admin=False), "dashboard-child"
+            )
+        )
+        self.policy.users["child"].append("overview")
+        self.assertTrue(self.policy.allows(self.connection.user, None))
+        self.policy.roles["overview"] = ["*"]
+        self.assertTrue(self.policy.allows(self.connection.user, "new-dashboard"))
+
+
+if __name__ == "__main__":
+    unittest.main()
