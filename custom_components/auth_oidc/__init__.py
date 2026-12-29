@@ -9,31 +9,19 @@ from homeassistant.const import EVENT_HOMEASSISTANT_CLOSE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 
+# Import and re-export config schema explicitly for HA
+from .config import (
+    CONFIG_SCHEMA as CONFIG_SCHEMA,
+)
+
 # Get all the constants for the config
 from .config import (
-    ADDITIONAL_SCOPES,
-    CLAIMS,
-    CLIENT_ID,
-    CLIENT_SECRET,
-    DISCOVERY_URL,
     DOMAIN,
     FEATURES,
     FEATURES_DEFAULT_REDIRECT,
     FEATURES_FORCE_HTTPS,
-    FEATURES_INCLUDE_GROUPS_SCOPE,
-    GROUPS_SCOPE,
-    ID_TOKEN_SIGNING_ALGORITHM,
-    MAP_GROUPS_TO_ROLES,
-    NETWORK,
-    REQUIRED_SCOPES,
-    ROLES,
     STATIC_FILE_REGISTRATIONS,
     convert_ui_config_entry_to_internal_format,
-)
-
-# Import and re-export config schema explicitly for HA
-from .config import (
-    CONFIG_SCHEMA as CONFIG_SCHEMA,
 )
 from .endpoints import (
     OIDCCallbackView,
@@ -48,9 +36,9 @@ from .endpoints.auth_providers import take_over_auth_providers
 from .endpoints.authorize import take_over_authorize_page
 from .provider import OpenIDAuthProvider, has_login_hook
 from .rbac import async_setup_rbac
+from .runtime import LiveOIDC, create_client
 from .stores.rate_limit import WrongCodeRateLimit
 from .stores.state_store import StateStore
-from .tools.oidc_client import OIDCClient
 from .tools.types import OIDCWelcomeOptions
 
 _LOGGER = logging.getLogger(__name__)
@@ -158,41 +146,8 @@ async def _setup_oidc_provider(hass: HomeAssistant, my_config: dict):
         hass, my_config, state_store
     )
 
-    # Set the correct scopes
-    # Always use 'openid' & 'profile' as they are specified in the OIDC spec
-    # All servers should support this
-    scope = REQUIRED_SCOPES
-
-    # Include groups if requested (default is to include 'groups'
-    # as a scope for Authelia & Authentik)
     features_config = my_config.get(FEATURES, {})
-    include_groups_scope = features_config.get(FEATURES_INCLUDE_GROUPS_SCOPE, True)
-    groups_scope = my_config.get(GROUPS_SCOPE, "groups")
-    if include_groups_scope:
-        scope += " " + groups_scope
-    # Add additional scopes if configured
-    additional_scopes = my_config.get(ADDITIONAL_SCOPES, [])
-    if additional_scopes:
-        # Ensure we have a space before adding additional scopes
-        if scope:
-            scope += " "
-        scope += " ".join(additional_scopes)
-
-    # Create the OIDC client
-    oidc_client = OIDCClient(
-        hass=hass,
-        discovery_url=my_config[DISCOVERY_URL],
-        client_id=my_config[CLIENT_ID],
-        scope=scope,
-        client_secret=my_config.get(CLIENT_SECRET),
-        id_token_signing_alg=my_config.get(ID_TOKEN_SIGNING_ALGORITHM),
-        features=my_config.get(FEATURES, {}),
-        claims=my_config.get(CLAIMS, {}),
-        roles=my_config.get(ROLES, {}),
-        network=my_config.get(NETWORK, {}),
-        map_groups_to_roles=my_config.get(MAP_GROUPS_TO_ROLES, True),
-    )
-    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_CLOSE, oidc_client.async_close)
+    oidc_client = create_client(hass, my_config)
 
     # Register the views
     force_https = features_config.get(FEATURES_FORCE_HTTPS, False)
@@ -215,10 +170,19 @@ async def _setup_oidc_provider(hass: HomeAssistant, my_config: dict):
         )
     )
     hass.http.register_view(OIDCDeviceSSE(state_store))
-    hass.http.register_view(OIDCRedirectView(oidc_client, state_store, force_https))
-    hass.http.register_view(
-        OIDCCallbackView(oidc_client, provider, state_store, force_https)
+    redirect_view = OIDCRedirectView(oidc_client, state_store, force_https)
+    callback_view = OIDCCallbackView(oidc_client, provider, state_store, force_https)
+    hass.http.register_view(redirect_view)
+    hass.http.register_view(callback_view)
+    runtime = LiveOIDC(
+        hass,
+        my_config,
+        provider,
+        state_store,
+        [redirect_view, callback_view],
     )
+    hass.data["auth_oidc_runtime"] = runtime
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_CLOSE, runtime.async_close)
     hass.http.register_view(OIDCFinishView(state_store))
     hass.http.register_view(
         OIDCDeviceView(state_store, WrongCodeRateLimit(), force_https)

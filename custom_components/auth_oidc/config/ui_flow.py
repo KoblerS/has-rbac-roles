@@ -619,12 +619,12 @@ class OIDCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     entry, user_input
                 )
 
-                # The provider can't be reloaded, so the new credentials need a restart
+                # The update listener swaps the running client without reloading HA.
                 if not errors:
                     return self.async_update_and_abort(
                         entry,
                         data_updates=data_updates or {},
-                        reason="reconfigure_restart_required",
+                        reason="reconfigure_applied",
                     )
             # pylint: disable-next=broad-except
             except Exception:

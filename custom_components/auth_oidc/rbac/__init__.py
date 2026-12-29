@@ -96,6 +96,14 @@ async def async_setup_rbac(hass, entry):
 
 async def async_update_options(hass, entry):
     """Refresh policy without rebuilding authentication or interrupting sessions."""
+    runtime = hass.data.get("auth_oidc_runtime")
+    if runtime is not None:
+        # pylint: disable-next=import-outside-toplevel
+        from ..config.ui_flow import convert_ui_config_entry_to_internal_format
+
+        await runtime.async_apply(
+            convert_ui_config_entry_to_internal_format(dict(entry.data))
+        )
     policy = hass.data[KEY]
     settings = dict(entry.options.get("rbac", {}))
     policy.enabled = settings.get("enabled", False)

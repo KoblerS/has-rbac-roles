@@ -33,7 +33,7 @@
       },
       "groups_config": {
         "title": "Groups & Role Configuration",
-        "description": "Enter one or more exact OIDC group names for each Home Assistant role. Any match is sufficient. Administrator takes precedence over read-only, which takes precedence over user. Empty user groups allow all authenticated users; configure admission restrictions at your identity provider. HA roles are applied when an account is first created. Authentication changes require a restart. Dashboard permissions are managed separately in this integration.",
+        "description": "Enter one or more exact OIDC group names for each Home Assistant role. Any match is sufficient. Administrator takes precedence over read-only, which takes precedence over user. Empty user groups allow all authenticated users; configure admission restrictions at your identity provider. HA roles are applied when an account is first created. Changes apply to new logins immediately; unfinished login attempts must be restarted. Dashboard permissions are managed separately in this integration.",
         "data": {
           "enable_groups": "Enable group-based role assignment",
           "admin_group": "Administrator groups",
@@ -56,7 +56,7 @@
       },
       "reconfigure": {
         "title": "Reconfigure OIDC Authentication",
-        "description": "Update the client ID and select Public or Confidential. For Confidential, enter a secret or leave blank to keep the saved secret. Selecting Public removes the saved secret. Restart Home Assistant after saving.\n\nProvider: {provider_name}\nDiscovery URL: {discovery_url}",
+        "description": "Update the client ID and select Public or Confidential. For Confidential, enter a secret or leave blank to keep the saved secret. Selecting Public removes the saved secret. Changes apply immediately. Start a new login attempt after saving; no Home Assistant restart is needed.\n\nProvider: {provider_name}\nDiscovery URL: {discovery_url}",
         "data": {
           "client_id": "Client ID",
           "client_secret": "Client Secret (leave empty to keep current)",
@@ -77,9 +77,9 @@
       "already_configured": "This OIDC provider is already configured.",
       "cannot_connect": "Unable to connect to the OIDC provider.",
       "invalid_discovery": "Invalid discovery document received from the provider.",
-      "reconfigure_restart_required": "The new client credentials are saved. Restart Home Assistant to start using them.",
       "single_instance_allowed": "OIDC Authentication only supports a single configuration. You already have OIDC configured in the UI. To modify your existing configuration, go to Settings > Devices & Services > OIDC Authentication and click 'Configure'. To replace your configuration, first remove the existing one.",
-      "yaml_configured": "You are currently using YAML configuration for this integration. To switch to UI configuration, please remove the YAML configuration first. Note that some advanced options configured via YAML may not be available in the UI."
+      "yaml_configured": "You are currently using YAML configuration for this integration. To switch to UI configuration, please remove the YAML configuration first. Note that some advanced options configured via YAML may not be available in the UI.",
+      "reconfigure_applied": "Client credentials saved and applied. Start a new login attempt; no Home Assistant restart is required."
     }
   },
   "options": {
@@ -128,7 +128,7 @@
       },
       "authentication": {
         "title": "OIDC Authentication Options",
-        "description": "Enter one or more exact OIDC group names for each Home Assistant role. Any match is sufficient. Administrator takes precedence over read-only, which takes precedence over user. Empty user groups allow all authenticated users; configure admission restrictions at your identity provider. HA roles are applied when an account is first created. Authentication changes require a restart. Dashboard permissions are managed separately in this integration.",
+        "description": "Enter one or more exact OIDC group names for each Home Assistant role. Any match is sufficient. Administrator takes precedence over read-only, which takes precedence over user. Empty user groups allow all authenticated users; configure admission restrictions at your identity provider. HA roles are applied when an account is first created. Changes apply to new logins immediately; unfinished login attempts must be restarted. Dashboard permissions are managed separately in this integration.",
         "data": {
           "enable_user_linking": "Enable automatic user linking (\u26a0\ufe0f Security Risk)",
           "require_existing_user": "Prevent creation of new Home Assistant users",
@@ -140,7 +140,7 @@
       },
       "credentials": {
         "title": "Client credentials",
-        "description": "Select Public (PKCE, no secret) or Confidential (client secret required). Leave the secret blank to keep an existing confidential client secret. Selecting Public removes the saved secret. Restart Home Assistant after saving.",
+        "description": "Select Public (PKCE, no secret) or Confidential (client secret required). Leave the secret blank to keep an existing confidential client secret. Selecting Public removes the saved secret. Changes apply immediately. Start a new login attempt after saving; no Home Assistant restart is needed.",
         "data": {
           "client_id": "Client ID",
           "client_type": "Client type",

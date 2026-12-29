@@ -31,6 +31,10 @@ class StateStore(DeviceSignIn):
         self.hass = hass
         self._data: dict[str, OIDCState] = {}
 
+    def clear_pending_logins(self):
+        """Discard unfinished logins when OIDC configuration changes."""
+        self._data.clear()
+
     async def async_remove_legacy_storage(self) -> None:
         """Remove the states file that older versions saved to disk."""
         await Store(self.hass, 1, LEGACY_STORAGE_KEY, private=True).async_remove()

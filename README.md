@@ -17,7 +17,7 @@ One Home Assistant integration for OpenID Connect/SSO login and dashboard access
 
 Requires Home Assistant **2026.11 or newer**. Copy `custom_components/auth_oidc` into your HA `/config/custom_components` directory, restart HA, then open **Settings → Devices & services → Add integration → OpenID Connect & Dashboard RBAC**.
 
-The client setup explicitly asks for **Public** or **Confidential**. Public uses PKCE without a secret; Confidential requires a client secret. You can later edit these settings under **Configure → Client credentials**. A blank edit preserves an existing confidential secret; selecting Public removes it. Saved secrets are never prefilled in the form. Credential changes require a HA restart.
+The client setup explicitly asks for **Public** or **Confidential**. Public uses PKCE without a secret; Confidential requires a client secret. You can later edit these settings under **Configure → Client credentials**. A blank edit preserves an existing confidential secret; selecting Public removes it. Saved secrets are never prefilled in the form. Credential changes apply immediately to new logins. Unfinished login attempts are canceled and must be started again; established HA sessions remain connected.
 
 Register your OIDC client with callback URL `<your HA URL>/auth/oidc/callback`. Follow the wizard to validate discovery, enter client credentials, configure groups and choose user linking behavior. Keep a working local administrator login while testing the setup.
 
@@ -46,7 +46,7 @@ Original HA groups are saved before changes. Removing all applicable scoped role
 
 ## OIDC groups and Home Assistant roles
 
-**Authentication settings** controls HA's administrator, user and read-only roles. Each field accepts multiple exact, case-sensitive group names. Empty user groups allow all users admitted by your identity provider; configure admission restrictions there if needed. Administrator takes precedence over read-only, then user. Authentication changes need a HA restart. As in upstream, HA account roles are assigned when the account is first created; editing a mapping does not automatically change existing HA administrators.
+**Authentication settings** controls HA's administrator, user and read-only roles. Each field accepts multiple exact, case-sensitive group names. Empty user groups allow all users admitted by your identity provider; configure admission restrictions there if needed. Administrator takes precedence over read-only, then user. Authentication changes apply immediately to new logins. As in upstream, HA account roles are assigned when the account is first created; editing a mapping does not automatically change existing HA administrators.
 
 Dashboard roles are independent of these HA roles. For example, user access groups may be `family` and `visitors`, while dashboard role `Guest` is assigned to OIDC group `visitors` and only permits `dashboard-guest`.
 

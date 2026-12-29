@@ -1024,7 +1024,7 @@ wheels = [
 
 [[package]]
 name = "hass-oidc-rbac"
-version = "0.4.1"
+version = "0.4.2"
 source = { editable = "." }
 dependencies = [
     { name = "aiofiles" },

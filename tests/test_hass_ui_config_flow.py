@@ -345,9 +345,9 @@ async def test_reconfigure_flow_success(hass: HomeAssistant):
         },
     )
 
-    # Should save the entry data and ask for a restart
+    # Should save the entry data and apply the new credentials
     assert result["type"] == FlowResultType.ABORT
-    assert result["reason"] == "reconfigure_restart_required"
+    assert result["reason"] == "reconfigure_applied"
 
     # The running provider can't be unloaded, so the entry stays loaded
     await hass.async_block_till_done()
@@ -400,7 +400,7 @@ async def test_reconfigure_flow_keeps_client_secret_when_blank(hass: HomeAssista
     )
 
     assert result["type"] == FlowResultType.ABORT
-    assert result["reason"] == "reconfigure_restart_required"
+    assert result["reason"] == "reconfigure_applied"
 
     updated_entry = hass.config_entries.async_get_entry(entry.entry_id)
     assert updated_entry is not None
