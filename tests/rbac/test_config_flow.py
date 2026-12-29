@@ -71,6 +71,7 @@ class RoleFlowTests(unittest.IsolatedAsyncioTestCase):
             "roles": {"family": ["lovelace"], "guest": ["guest"]},
             "users": {"alice": ["family", "guest"], "bob": ["guest"]},
             "oidc_groups": {"guest": ["visitors"]},
+            "scopes": {},
         }
         self.flow = module.DashboardRBACOptionsFlow(
             SimpleNamespace(options=self.settings, data={})

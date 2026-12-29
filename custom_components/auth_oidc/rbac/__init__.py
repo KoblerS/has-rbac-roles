@@ -2,11 +2,14 @@
 
 import logging
 
+from homeassistant.auth import EVENT_USER_ADDED
 from homeassistant.const import EVENT_PANELS_UPDATED
 from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryError
 
+from .metadata import user_details
 from .policy import Policy, wrap_handler
+from .scopes import ScopeManager
 
 KEY = "auth_oidc_dashboard_rbac"
 COMMANDS = (
@@ -22,17 +25,21 @@ _LOGGER = logging.getLogger(__name__)
 def groups_for_user(hass, user):
     """Read only metadata associated with this user's provider credentials."""
     groups = set()
-    for provider in hass.auth.auth_providers:
-        if provider.type != "auth_oidc":
-            continue
-        for credential in user.credentials:
-            if (
-                credential.auth_provider_type == provider.type
-                and credential.auth_provider_id == provider.id
-            ):
-                details = provider.dashboard_user_details(credential.data.get("sub"))
-                groups.update(details.get("groups", []))
+    for details in user_details(hass, user):
+        groups.update(details.get("groups", []))
     return groups
+
+
+def groups_known(hass, user):
+    """Check whether OIDC credentials have fresh login metadata."""
+    credentials = [
+        credential
+        for credential in user.credentials
+        if credential.auth_provider_type == "auth_oidc"
+    ]
+    if not credentials:
+        return True
+    return any("groups" in details for details in user_details(hass, user))
 
 
 async def async_setup_rbac(hass, entry):
@@ -67,7 +74,20 @@ async def async_setup_rbac(hass, entry):
     for command, (handler, schema) in originals.items():
         registry[command] = (callback(wrap_handler(command, handler, policy)), schema)
     hass.data[KEY] = policy
+    manager = ScopeManager(hass, policy, lambda user: groups_known(hass, user))
+    await manager.async_load()
+    hass.data["auth_oidc_scope_manager"] = manager
+
+    @callback
+    def update_scopes(_event):
+        hass.async_create_task(manager.async_reconcile())
+
+    entry.async_on_unload(hass.bus.async_listen(EVENT_USER_ADDED, update_scopes))
+    entry.async_on_unload(
+        hass.bus.async_listen("auth_oidc_groups_updated", update_scopes)
+    )
     entry.async_on_unload(entry.add_update_listener(async_update_options))
+    await manager.async_reconcile()
     hass.bus.async_fire(EVENT_PANELS_UPDATED)
     _LOGGER.warning(
         "Dashboard RBAC uses internal HA APIs; entity and service permissions are unaffected"
@@ -82,4 +102,6 @@ async def async_update_options(hass, entry):
     policy.roles = settings.get("roles", {})
     policy.users = settings.get("users", {})
     policy.oidc_groups = settings.get("oidc_groups", {})
+    policy.scopes = settings.get("scopes", {})
+    await hass.data["auth_oidc_scope_manager"].async_reconcile()
     hass.bus.async_fire(EVENT_PANELS_UPDATED)

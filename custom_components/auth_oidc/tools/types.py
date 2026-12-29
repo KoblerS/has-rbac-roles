@@ -25,6 +25,9 @@ class UserDetails(TypedDict):
     # Validated group names used by integrated dashboard RBAC.
     groups: NotRequired[list[str]]
 
+    # Restore point for accounts initially created under a scoped RBAC role.
+    rbac_initial_group: NotRequired[str]
+
 
 class OIDCFlow(TypedDict):
     """Secrets of a pending authorization request, needed to complete the token flow"""

@@ -24,10 +24,11 @@
       },
       "client_config": {
         "title": "Client Configuration",
-        "description": "Configure your OIDC client. You can find these details in your {provider_name} application settings.\n\n**Discovery URL:** {discovery_url}\n\n**Setup Instructions:**\n1. Register a new application in your OIDC provider\n2. Set the application type to 'Public Client' (recommended for most users)\n3. Add redirect URLs for Home Assistant\n4. Copy the Client ID below\n\n**Note:** If your provider requires a client secret, check 'Use Confidential Client' and provide your client secret below.\n\n**Need detailed setup instructions?** Check the [setup guide]({documentation_url}) for step-by-step instructions.",
+        "description": "Enter the client ID registered with {provider_name} and select its client type. Public clients use PKCE without a secret. Confidential clients require the client secret from your identity provider.\n\nDiscovery URL: {discovery_url}\n\n[Provider setup guide]({documentation_url})",
         "data": {
           "client_id": "Client ID",
-          "client_secret": "Client Secret (optional; required by some providers)"
+          "client_secret": "Client secret (required for confidential clients)",
+          "client_type": "Client type"
         }
       },
       "groups_config": {
@@ -55,10 +56,11 @@
       },
       "reconfigure": {
         "title": "Reconfigure OIDC Authentication",
-        "description": "Update your OIDC client credentials for {provider_name}.\n\n**Discovery URL:** {discovery_url}\n\n**What you can change:**\n- **Client ID**: Update your application's client identifier\n- **Client Secret**: Update or add a client secret (for confidential clients). Leave it empty to keep your existing secret.\n\n**Note:** Changes only take effect after a full restart of Home Assistant.",
+        "description": "Update the client ID and select Public or Confidential. For Confidential, enter a secret or leave blank to keep the saved secret. Selecting Public removes the saved secret. Restart Home Assistant after saving.\n\nProvider: {provider_name}\nDiscovery URL: {discovery_url}",
         "data": {
           "client_id": "Client ID",
-          "client_secret": "Client Secret (leave empty to keep current)"
+          "client_secret": "Client Secret (leave empty to keep current)",
+          "client_type": "Client type"
         }
       }
     },
@@ -68,7 +70,8 @@
       "jwks_invalid": "Failed to retrieve or validate the JWKS (JSON Web Key Set). Please check your provider configuration.",
       "invalid_url_format": "The discovery URL must be a valid HTTP or HTTPS URL and should end with '/.well-known/openid-configuration'",
       "invalid_client_id": "Client ID cannot be empty and must contain valid characters.",
-      "unknown": "An unexpected error occurred. Please check the logs for more details."
+      "unknown": "An unexpected error occurred. Please check the logs for more details.",
+      "client_secret_required": "Enter a client secret for a confidential client."
     },
     "abort": {
       "already_configured": "This OIDC provider is already configured.",
@@ -88,7 +91,8 @@
           "edit_role": "Edit role and user assignments",
           "delete_role": "Delete role",
           "authentication": "Authentication settings",
-          "access_control": "Enable or disable dashboard RBAC"
+          "access_control": "Enable or disable dashboard RBAC",
+          "credentials": "Client credentials"
         }
       },
       "edit_role": {
@@ -106,12 +110,13 @@
       },
       "role": {
         "title": "Role permissions and users",
-        "description": "Choose allowed dashboards, users and exact OIDC group names. Permissions from multiple roles are combined. Any matching OIDC group grants this role. Memberships refresh on OIDC login; after a HA restart users must sign in again. Administrators always retain full access.",
+        "description": "Choose allowed dashboards, users and exact OIDC group names. Permissions from multiple roles are combined. Any matching OIDC group grants this role. Memberships refresh on OIDC login; after a HA restart users must sign in again. Administrators always retain full access. Select Dashboard only to retain existing HA permissions, or Read only, User or Administrator to replace assigned users\u2019 instance-wide HA groups. The highest matching scope wins. The owner is excluded. Administrator grants full HA access and bypasses dashboard restrictions. Removing all scoped roles or disabling RBAC restores previous groups.",
         "data": {
           "name": "Role name",
           "dashboards": "Allowed dashboards",
           "users": "Assigned users",
-          "oidc_groups": "OIDC groups"
+          "oidc_groups": "OIDC groups",
+          "scope": "Home Assistant permissions"
         }
       },
       "access_control": {
@@ -132,11 +137,22 @@
           "user_group": "User access groups (empty allows all authenticated users)",
           "read_only_group": "Read-only groups"
         }
+      },
+      "credentials": {
+        "title": "Client credentials",
+        "description": "Select Public (PKCE, no secret) or Confidential (client secret required). Leave the secret blank to keep an existing confidential client secret. Selecting Public removes the saved secret. Restart Home Assistant after saving.",
+        "data": {
+          "client_id": "Client ID",
+          "client_type": "Client type",
+          "client_secret": "Client secret"
+        }
       }
     },
     "error": {
       "duplicate_role": "A role with this name already exists.",
-      "empty_name": "Enter a role name."
+      "empty_name": "Enter a role name.",
+      "client_secret_required": "Enter a client secret for a confidential client.",
+      "invalid_client_id": "Enter a valid client ID."
     }
   },
   "issues": {

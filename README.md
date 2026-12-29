@@ -17,6 +17,8 @@ One Home Assistant integration for OpenID Connect/SSO login and dashboard access
 
 Requires Home Assistant **2026.11 or newer**. Copy `custom_components/auth_oidc` into your HA `/config/custom_components` directory, restart HA, then open **Settings → Devices & services → Add integration → OpenID Connect & Dashboard RBAC**.
 
+The client setup explicitly asks for **Public** or **Confidential**. Public uses PKCE without a secret; Confidential requires a client secret. You can later edit these settings under **Configure → Client credentials**. A blank edit preserves an existing confidential secret; selecting Public removes it. Saved secrets are never prefilled in the form. Credential changes require a HA restart.
+
 Register your OIDC client with callback URL `<your HA URL>/auth/oidc/callback`. Follow the wizard to validate discovery, enter client credentials, configure groups and choose user linking behavior. Keep a working local administrator login while testing the setup.
 
 The code includes the generated login-page stylesheet. HACS can install this repository as a custom repository of type **Integration** when it is accessible to your HACS installation. Private repositories require authenticated access.
@@ -33,6 +35,14 @@ Open **Configure** on the integration:
 RBAC is disabled by default for new installations and original-plugin upgrades. When enabled, users with no matching roles cannot access Lovelace dashboards. Administrators and the owner always retain full dashboard access. Deleting a role removes its user and group assignments without changing other roles. The wildcard **All dashboards (including future dashboards)** also includes dashboards added later.
 
 Backend permission changes take effect on subsequent requests. Panel updates are announced to clients; reload the browser if navigation remains stale. Already downloaded configuration is not erased. Set an allowed dashboard as a user's default if Overview is restricted.
+
+## Global permissions per dashboard role
+
+The role editor offers **Dashboard only**, **Read only**, **User** and **Administrator**. Existing roles default to Dashboard only and retain existing HA permissions. Selecting another scope replaces assigned users' instance-wide HA groups while RBAC is enabled; it is not limited to the role's dashboards.
+
+The highest matching scope wins: Administrator → User → Read only. The owner and system-generated users are excluded. Administrator grants full HA access and bypasses dashboard restrictions. Read only uses HA's built-in read-only group to deny control operations. Group-based scopes are applied at OIDC login; direct assignments and role edits are applied immediately.
+
+Original HA groups are saved before changes. Removing all applicable scoped roles or disabling RBAC restores them. Existing group-managed users remain read-only after a restart until OIDC membership is known again. Original HA administrator assignments can therefore return when scoped role management ends. Keep these baseline permissions consistent with the access you intend.
 
 ## OIDC groups and Home Assistant roles
 
@@ -52,7 +62,7 @@ Existing original-plugin YAML login configurations remain supported. The combine
 
 ## Limits
 
-Dashboard RBAC is not complete guest isolation. Entity states, history and service calls are unaffected; other HA panels retain existing HA permissions. The guards use internal Home Assistant WebSocket APIs. Unsupported handler interfaces fail integration setup; HA itself continues without those guards. Check setup logs and access after upgrades. Test allowed dashboards, forbidden direct URLs and direct `lovelace/config` requests before production use.
+Dashboard restrictions alone do not restrict entity states, history or service calls. The Read only global scope additionally enforces HA’s built-in control restrictions; other HA panels retain existing HA permissions. The guards use internal Home Assistant WebSocket APIs. Unsupported handler interfaces fail integration setup; HA itself continues without those guards. Check setup logs and access after upgrades. Test allowed dashboards, forbidden direct URLs and direct `lovelace/config` requests before production use.
 
 This fork has automated tests against Home Assistant 2026.11. It still requires validation on your own running HA instance with your identity provider.
 

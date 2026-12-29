@@ -157,6 +157,7 @@ async def test_full_config_flow_success(hass: HomeAssistant):
         user_input_step_client_config = {
             "client_id": DEMO_CLIENT_ID,
             "client_secret": DEMO_CLIENT_SECRET,
+            "client_type": "confidential",
         }
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input_step_client_config
@@ -328,6 +329,7 @@ async def test_reconfigure_flow_success(hass: HomeAssistant):
     expected_keys = {
         "client_id",
         "client_secret",
+        "client_type",
     }
     assert set(schema_dict.keys()) == expected_keys
 
@@ -548,7 +550,11 @@ async def test_generic_provider_skips_groups_config(hass: HomeAssistant):
 
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            {"client_id": DEMO_CLIENT_ID, "client_secret": DEMO_CLIENT_SECRET},
+            {
+                "client_id": DEMO_CLIENT_ID,
+                "client_secret": DEMO_CLIENT_SECRET,
+                "client_type": "confidential",
+            },
         )
 
     assert result["type"] == FlowResultType.FORM
@@ -574,7 +580,11 @@ async def test_groups_disabled_skips_roles_and_creates_entry(hass: HomeAssistant
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            {"client_id": DEMO_CLIENT_ID, "client_secret": DEMO_CLIENT_SECRET},
+            {
+                "client_id": DEMO_CLIENT_ID,
+                "client_secret": DEMO_CLIENT_SECRET,
+                "client_type": "confidential",
+            },
         )
         assert result["step_id"] == "groups_config"
 

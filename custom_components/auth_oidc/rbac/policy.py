@@ -9,6 +9,7 @@ class Policy:  # pylint: disable=too-few-public-methods
         self.roles = config["roles"]
         self.users = config.get("users", {})
         self.oidc_groups = config.get("oidc_groups", {})
+        self.scopes = config.get("scopes", {})
         self.groups_for_user = groups_for_user or (lambda user: set())
 
     def allows(self, user, path):
@@ -16,6 +17,14 @@ class Policy:  # pylint: disable=too-few-public-methods
         if not self.enabled or user.is_admin or getattr(user, "is_owner", False):
             return True
         path = path or "lovelace"
+        assigned = self.assigned_roles(user)
+        return any(
+            path in self.roles.get(role, []) or "*" in self.roles.get(role, [])
+            for role in assigned
+        )
+
+    def assigned_roles(self, user):
+        """Resolve direct and current OIDC group assignments."""
         assigned = set(self.users.get(user.id, []))
         groups = self.groups_for_user(user)
         assigned.update(
@@ -23,10 +32,7 @@ class Policy:  # pylint: disable=too-few-public-methods
             for role, names in self.oidc_groups.items()
             if groups.intersection(names)
         )
-        return any(
-            path in self.roles.get(role, []) or "*" in self.roles.get(role, [])
-            for role in assigned
-        )
+        return assigned
 
 
 class FilteredConnection:

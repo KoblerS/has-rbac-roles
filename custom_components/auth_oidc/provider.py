@@ -225,6 +225,7 @@ class OpenIDAuthProvider(AuthProvider):
 
         sub = user_data["sub"]
         self._user_meta[sub] = user_data
+        self.hass.bus.async_fire("auth_oidc_groups_updated")
         return sub
 
     async def async_can_log_in(self, user_details: UserDetails) -> bool:
@@ -388,6 +389,9 @@ class OpenIDAuthProvider(AuthProvider):
 
         credential = await self._async_find_credential(sub)
         if credential is not None:
+            manager = self.hass.data.get("auth_oidc_scope_manager")
+            if manager is not None:
+                await manager.async_reconcile()
             return credential
 
         user = await self._async_find_linkable_user(meta["username"])
@@ -436,6 +440,24 @@ class OpenIDAuthProvider(AuthProvider):
         meta = self._user_meta.get(sub, {})
 
         role = meta.get("role")
+        policy = self.hass.data.get("auth_oidc_dashboard_rbac")
+        if credentials.is_new and policy is not None and policy.enabled:
+            # Enforce group scopes at account creation, before issuing a token.
+            priorities = {"read_only": 1, "user": 2, "admin": 3}
+            groups = set(meta.get("groups", []))
+            scopes = [
+                policy.scopes[name]
+                for name, names in policy.oidc_groups.items()
+                if policy.scopes.get(name) in priorities and groups.intersection(names)
+            ]
+            if scopes:
+                meta["rbac_initial_group"] = role or "system-users"
+                scope = max(scopes, key=priorities.__getitem__)
+                role = {
+                    "read_only": "system-read-only",
+                    "user": "system-users",
+                    "admin": "system-admin",
+                }[scope]
         return UserMeta(
             name=meta.get("display_name"),
             is_active=True,

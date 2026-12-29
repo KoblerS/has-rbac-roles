@@ -42,6 +42,7 @@ class DashboardRBACOptionsFlow(config_entries.OptionsFlow):
         self._settings = deepcopy(dict(entry.options or entry.data))
         self._selected_role = None
         self._settings.setdefault("oidc_groups", {})
+        self._settings.setdefault("scopes", {})
 
     async def async_step_init(self, user_input=None):
         """Show the role management menu."""
@@ -85,6 +86,7 @@ class DashboardRBACOptionsFlow(config_entries.OptionsFlow):
             role = user_input["role"]
             self._settings["roles"].pop(role)
             self._settings["oidc_groups"].pop(role, None)
+            self._settings["scopes"].pop(role, None)
             for roles in self._settings["users"].values():
                 if role in roles:
                     roles.remove(role)
@@ -129,6 +131,13 @@ class DashboardRBACOptionsFlow(config_entries.OptionsFlow):
                     roles.pop(self._selected_role)
                     group_mappings.pop(self._selected_role, None)
                 group_mappings[name] = list(dict.fromkeys(group_names))
+                scope = user_input.get(
+                    "scope",
+                    self._settings["scopes"].get(self._selected_role, "dashboard_only"),
+                )
+                if self._selected_role:
+                    self._settings["scopes"].pop(self._selected_role, None)
+                self._settings["scopes"][name] = scope
                 for assigned in users.values():
                     if self._selected_role in assigned:
                         assigned.remove(self._selected_role)
@@ -157,6 +166,9 @@ class DashboardRBACOptionsFlow(config_entries.OptionsFlow):
             user_options.setdefault(user_id, f"Unavailable user ({user_id})")
         defaults = user_input or {
             "name": self._selected_role or "",
+            "scope": self._settings["scopes"].get(
+                self._selected_role, "dashboard_only"
+            ),
             "oidc_groups": self._settings["oidc_groups"].get(self._selected_role, []),
             "dashboards": roles.get(self._selected_role, []),
             "users": [
@@ -179,6 +191,28 @@ class DashboardRBACOptionsFlow(config_entries.OptionsFlow):
 
         schema = {
             vol.Required("name", default=defaults.get("name", "")): str,
+            vol.Required(
+                "scope", default=defaults.get("scope", "dashboard_only")
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        {
+                            "value": "dashboard_only",
+                            "label": "Dashboard only (keep existing HA permissions)",
+                        },
+                        {
+                            "value": "read_only",
+                            "label": "Read only (view states; no control)",
+                        },
+                        {"value": "user", "label": "User (view and control)"},
+                        {
+                            "value": "admin",
+                            "label": "Administrator (full Home Assistant access)",
+                        },
+                    ],
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
             vol.Optional("dashboards", default=defaults.get("dashboards", [])): multi(
                 dashboard_options
             ),

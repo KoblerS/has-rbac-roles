@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
 from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
@@ -12,6 +11,7 @@ import aiohttp
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from ..rbac.options import DashboardRBACOptionsFlow, group_selector
@@ -59,11 +59,66 @@ _LOGGER = logging.getLogger(__name__)
 CONF_PROVIDER = "provider"
 CONF_CLIENT_ID = "client_id"
 CONF_CLIENT_SECRET = "client_secret"
+CONF_CLIENT_TYPE = "client_type"
 CONF_DISCOVERY_URL = "discovery_url"
 CONF_ENABLE_GROUPS = "enable_groups"
 CONF_ADMIN_GROUP = "admin_group"
 CONF_USER_GROUP = "user_group"
 CONF_READ_ONLY_GROUP = "read_only_group"
+
+
+def credentials_schema(current, submitted=None):
+    """Always display client type and a masked, never-prefilled secret field."""
+    values = submitted or {}
+    client_type = values.get(
+        CONF_CLIENT_TYPE,
+        "confidential" if current.get(CONF_CLIENT_SECRET) else "public",
+    )
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_CLIENT_ID,
+                default=values.get(CONF_CLIENT_ID, current.get(CONF_CLIENT_ID, "")),
+            ): str,
+            vol.Required(
+                CONF_CLIENT_TYPE, default=client_type
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        {"value": "public", "label": "Public client (PKCE, no secret)"},
+                        {
+                            "value": "confidential",
+                            "label": "Confidential client (client secret required)",
+                        },
+                    ],
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Optional(CONF_CLIENT_SECRET, default=""): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            ),
+        }
+    )
+
+
+def validate_credentials(current, submitted):
+    """Require a secret for confidential clients and preserve it on blank edits."""
+    errors = {}
+    client_id = submitted[CONF_CLIENT_ID].strip()
+    if not validate_client_id(client_id):
+        errors[CONF_CLIENT_ID] = "invalid_client_id"
+    secret = sanitize_client_secret(submitted.get(CONF_CLIENT_SECRET, ""))
+    client_type = submitted.get(
+        CONF_CLIENT_TYPE,
+        "confidential" if secret or current.get(CONF_CLIENT_SECRET) else "public",
+    )
+    if client_type == "public":
+        secret = ""
+    else:
+        secret = secret or current.get(CONF_CLIENT_SECRET, "")
+        if not secret:
+            errors[CONF_CLIENT_SECRET] = "client_secret_required"
+    return errors, {CONF_CLIENT_ID: client_id, CONF_CLIENT_SECRET: secret}
 
 
 def group_names(value):
@@ -382,43 +437,15 @@ class OIDCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle client ID and client type selection."""
         errors = {}
 
+        current = {CONF_CLIENT_ID: self._client_config.client_id or ""}
         if user_input is not None:
-            client_id = user_input[CONF_CLIENT_ID]
-
-            # Validate client ID
-            if not validate_client_id(client_id):
-                errors["client_id"] = "invalid_client_id"
+            errors, data = validate_credentials(current, user_input)
             if not errors:
-                self._client_config.client_id = client_id.strip()
-                # Optional client secret determines confidential/public
-                provided_secret = sanitize_client_secret(
-                    user_input.get(CONF_CLIENT_SECRET, "")
-                )
-                self._client_config.client_secret = provided_secret or None
-
-                if not errors:
-                    return await self._proceed_to_next_step_after_client_config()
-
+                self._client_config.client_id = data[CONF_CLIENT_ID]
+                self._client_config.client_secret = data[CONF_CLIENT_SECRET] or None
+                return await self._proceed_to_next_step_after_client_config()
         provider_name = self.current_provider_name
-
-        # Pre-populate with existing values if available
-        default_client_id = (
-            self._client_config.client_id
-            if self._client_config.client_id
-            else vol.UNDEFINED
-        )
-        default_client_secret = (
-            self._client_config.client_secret
-            if self._client_config.client_secret
-            else vol.UNDEFINED
-        )
-
-        data_schema = vol.Schema(
-            {
-                vol.Required(CONF_CLIENT_ID, default=default_client_id): str,
-                vol.Optional(CONF_CLIENT_SECRET, default=default_client_secret): str,
-            }
-        )
+        data_schema = credentials_schema(current, user_input)
 
         return self.async_show_form(
             step_id="client_config",
@@ -572,43 +599,12 @@ class OIDCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, entry, user_input: dict[str, Any]
     ) -> tuple[dict[str, str], dict[str, Any] | None]:
         """Validate reconfigure input and return errors and data updates."""
-        errors = {}
+        errors, updates = validate_credentials(entry.data, user_input)
+        return errors, updates if not errors else None
 
-        # Validate client ID
-        client_id = user_input[CONF_CLIENT_ID].strip()
-        if not validate_client_id(client_id):
-            errors["client_id"] = "invalid_client_id"
-            return errors, None
-
-        # Build updated data
-        data_updates = {"client_id": client_id}
-
-        # The optional secret field is submitted explicitly when the form is used.
-        # An empty value means the user wants to keep the existing secret.
-        if CONF_CLIENT_SECRET in user_input:
-            client_secret = user_input.get(CONF_CLIENT_SECRET, "").strip()
-
-            if client_secret:
-                data_updates["client_secret"] = client_secret
-        elif "client_secret" in entry.data:
-            data_updates["client_secret"] = entry.data["client_secret"]
-
-        return errors, data_updates
-
-    def _build_reconfigure_schema(
-        self, current_data: Mapping[str, Any], _user_input: dict[str, Any] | None
-    ) -> vol.Schema:
-        """Build the reconfigure form schema."""
-        schema_dict: dict[Any, Any] = {
-            vol.Required(
-                CONF_CLIENT_ID, default=current_data.get("client_id", vol.UNDEFINED)
-            ): str,
-        }
-
-        # Always allow updating or clearing the client secret
-        schema_dict[vol.Optional(CONF_CLIENT_SECRET)] = str
-
-        return vol.Schema(schema_dict)
+    def _build_reconfigure_schema(self, current_data, user_input):
+        """Display client type and credentials without exposing the stored secret."""
+        return credentials_schema(current_data, user_input)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -771,10 +767,27 @@ class IntegratedOptionsFlow(DashboardRBACOptionsFlow, OIDCOptionsFlowHandler):
 
     async def async_step_init(self, user_input=None):
         del user_input
-        options = ["authentication", "access_control", "add_role"]
+        options = ["credentials", "authentication", "access_control", "add_role"]
         if self._settings["roles"]:
             options.extend(["edit_role", "delete_role"])
         return self.async_show_menu(step_id="init", menu_options=options)
+
+    async def async_step_credentials(self, user_input=None):
+        """Update client credentials while retaining dashboard assignments."""
+        self._auth_step = True
+        errors = {}
+        if user_input is not None:
+            errors, updates = validate_credentials(self._entry.data, user_input)
+            if not errors:
+                self.hass.config_entries.async_update_entry(
+                    self._entry, data={**self._entry.data, **updates}
+                )
+                return self.async_create_entry(title="", data={})
+        return self.async_show_form(
+            step_id="credentials",
+            errors=errors,
+            data_schema=credentials_schema(self._entry.data, user_input),
+        )
 
     async def async_step_authentication(self, user_input=None):
         """Edit authentication settings while preserving dashboard options."""
@@ -808,7 +821,7 @@ def convert_ui_config_entry_to_internal_format(config_data: dict) -> dict:
     my_config[DISCOVERY_URL] = config_data["discovery_url"]
 
     # Optional fields
-    if "client_secret" in config_data:
+    if config_data.get("client_secret"):
         my_config[CLIENT_SECRET] = config_data["client_secret"]
 
     if "display_name" in config_data:
