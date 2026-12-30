@@ -4,10 +4,11 @@ import test from "node:test";
 import vm from "node:vm";
 
 class Element {
-  constructor(tag = "div") { this.tag = tag; this.children = []; this.hidden = false; this.textContent = ""; }
+  constructor(tag = "div") { this.tag = tag; this.children = []; this.hidden = false; this.textContent = ""; this.listeners = new Map(); }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; this.textContent = ""; }
-  addEventListener() {}
+  addEventListener(type, listener) { this.listeners.set(type, listener); }
+  dispatchEvent(event) { this.lastEvent = event; this.listeners.get(event.type)?.(event); return true; }
 }
 function createPanel() {
   const elements = new Map();
@@ -22,7 +23,7 @@ function createPanel() {
   }
   const registry = new Map();
   const context = vm.createContext({
-    HTMLElement: Base, customElements: { get: name => registry.get(name), define: (name, type) => registry.set(name, type) },
+    Event, HTMLElement: Base, customElements: { get: name => registry.get(name), define: (name, type) => registry.set(name, type) },
     document: { createElement: tag => new Element(tag), addEventListener() {}, removeEventListener() {}, hidden: false },
   });
   vm.runInContext(readFileSync("custom_components/auth_oidc/static/profile.js", "utf8"), context);
@@ -30,9 +31,9 @@ function createPanel() {
 }
 const data = () => ({
   user: { id: "self", name: "Guest", is_admin: false, is_owner: false }, ha_groups: ["system-users"],
-  oidc_groups: ["wirte"], oidc_status: "known", rbac_enabled: true,
-  roles: [{ name: "Wirte", scope: "user", direct: false, matching_groups: ["wirte"] }],
-  dashboards: [{ title: "Wirte", path: "wirte", admin_only: false, show_in_sidebar: true }],
+  oidc_groups: ["staff"], oidc_status: "known", rbac_enabled: true,
+  roles: [{ name: "Staff", scope: "user", direct: false, matching_groups: ["staff"] }],
+  dashboards: [{ title: "Staff", path: "staff", admin_only: false, show_in_sidebar: true }],
 });
 
 test("shows groups, scopes and dashboard links using text nodes", () => {
@@ -40,8 +41,8 @@ test("shows groups, scopes and dashboard links using text nodes", () => {
   const profile = data(); profile.oidc_groups = ["<img src=x onerror=alert(1)>"];
   panel.renderProfile(profile);
   assert.equal(elements.get("groups").children[0].textContent, profile.oidc_groups[0]);
-  assert.match(elements.get("roles").children[0].children[1].textContent, /User.*Group: wirte/);
-  assert.equal(elements.get("dashboards").children[0].children[0].href, "/wirte");
+  assert.match(elements.get("roles").children[0].children[1].textContent, /User.*Group: staff/);
+  assert.equal(elements.get("dashboards").children[0].children[0].href, "/staff");
 });
 test("explains missing login and successful login without groups", () => {
   const { panel, elements } = createPanel();
@@ -63,6 +64,8 @@ test("refresh requests only the authenticated profile", async () => {
   await panel.refresh();
   assert.equal(JSON.stringify(requests), '[{"type":"auth_oidc/profile"}]');
   assert.equal(elements.get("name").textContent, "Guest");
+  assert.equal(elements.get("status").textContent, "");
+  assert.equal(elements.get("status").hidden, true);
 });
 test("discards stale responses after account or connection changes", async () => {
   const { panel, elements } = createPanel(); let finish;
@@ -71,10 +74,20 @@ test("discards stale responses after account or connection changes", async () =>
   assert.equal(elements.get("name").textContent, "");
 });
 
-test("shows restored memberships and their verification time", () => {
+test("shows restored groups without source commentary or verification time", () => {
   const { panel, elements } = createPanel();
   panel.renderProfile({ ...data(), oidc_groups_source: "persisted", oidc_verified_at: "2026-12-29T20:00:00Z" });
-  assert.match(elements.get("group-status").textContent, /restored.*verified OIDC/);
-  assert.match(elements.get("group-status").textContent, /Verified:/);
-  assert.equal(elements.get("groups").children[0].textContent, "wirte");
+  assert.equal(elements.get("group-status").textContent, "");
+  assert.equal(elements.get("group-status").hidden, true);
+  assert.equal(elements.has("rbac"), false);
+  assert.equal(elements.get("groups").children[0].textContent, "staff");
+});
+
+
+test("log out invokes Home Assistant's native logout event across the shadow DOM", () => {
+  const { panel, elements } = createPanel();
+  elements.get("logout").dispatchEvent(new Event("click"));
+  assert.equal(panel.lastEvent.type, "hass-logout");
+  assert.equal(panel.lastEvent.bubbles, true);
+  assert.equal(panel.lastEvent.composed, true);
 });

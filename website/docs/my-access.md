@@ -16,10 +16,12 @@ This is a dedicated self-service page. It does not modify HA's built-in account 
 
 | Section | Meaning |
 | --- | --- |
-| Home Assistant account | Your account name, HA permission groups and whether dashboard RBAC is enabled. |
-| OIDC groups | Exact groups from your last verified OIDC login, with live/persisted source information and verification time. |
+| Home Assistant account | Your account name and HA permission groups. |
+| Groups | Your OIDC or SCIM group memberships. |
 | Assigned roles | Matching roles, scopes and direct/group assignment sources. |
 | Allowed dashboards | Dashboards permitted for your account, including notes about HA sidebar or administrator-only settings. |
+
+Click **Log out** to end your Home Assistant session using HA’s native logout flow. This does not end your identity provider’s SSO session.
 
 Click **Refresh** after changing role assignments or signing in again. The page also refreshes when the account/connection changes or the browser becomes visible again.
 
@@ -49,4 +51,4 @@ If a dashboard is allowed but hidden by **administrator-only** or **sidebar** se
 
 The page returns only the signed-in user's information. It does not expose tokens, secrets or other users' profiles.
 
-For SCIM-managed accounts, the Groups section shows provisioned memberships and identifies SCIM as their source. These groups apply immediately when provisioning updates arrive, including when all memberships are removed. See [SCIM provisioning](./scim.md).
+For SCIM-managed accounts, the Groups section shows provisioned memberships. These groups apply immediately when provisioning updates arrive, including when all memberships are removed. See [SCIM provisioning](./scim.md).

@@ -28,7 +28,7 @@ Provision users before adding them to groups. Group members reference the `id` r
 
 Use each group's exact `displayName` in a dashboard role's group assignment. Multiple groups can match one role, and users receive the combined dashboard permissions from matching roles.
 
-SCIM memberships are authoritative for managed accounts, including an empty group list. Old OIDC claims cannot restore removed memberships. Groups and account state persist across HA restarts. **My access** displays SCIM as the membership source. Group changes reconcile global HA role scopes and announce navigation updates; reload the browser if its sidebar remains stale.
+SCIM memberships are authoritative for managed accounts, including an empty group list. Old OIDC claims cannot restore removed memberships. Groups and account state persist across HA restarts. **My access** displays the provisioned groups. Group changes reconcile global HA role scopes and announce navigation updates; reload the browser if its sidebar remains stale.
 
 ## Deactivate and delete
 
@@ -115,7 +115,7 @@ For nested Keycloak groups, choose a consistent naming convention in the provisi
 2. Select bearer authentication and enter the HA provisioning token. If the provisioner probes `/ServiceProviderConfig`, it should receive HTTP 200 with the supported capabilities.
 3. Synchronize the test user first, then the test group with its returned SCIM member ID.
 4. In HA, add a dashboard role assigned to group `ha-staff`, select a test dashboard and enable RBAC. Choose **Read only** or **User** if that role should also manage global HA rights.
-5. Sign in through Keycloak. **My access** should show the group with source SCIM and the matching role.
+5. Sign in through Keycloak. **My access** should show the provisioned group and the matching role.
 6. Remove the user from the Keycloak test group and run synchronization again. The dashboard grant should disappear without another OIDC login.
 7. Disable the test user in Keycloak and synchronize `active: false`. Its HA sessions should be revoked and a new OIDC sign-in rejected. Re-enable and synchronize to test recovery.
 

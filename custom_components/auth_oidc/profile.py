@@ -135,7 +135,7 @@ async def async_setup_profile(hass):
         webcomponent_name="auth-oidc-profile",
         sidebar_title="My access",
         sidebar_icon="mdi:account-key-outline",
-        module_url="/static/auth_oidc/profile.js?v=0.5.0",
+        module_url="/static/auth_oidc/profile.js?v=0.5.0-profile2",
         require_admin=False,
     )
     hass.data["auth_oidc_profile_registered"] = True

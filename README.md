@@ -47,7 +47,7 @@ Backend permission changes take effect on subsequent requests. Panel updates are
 
 ## View your current groups and access
 
-Open **My access** in the HA sidebar (or `/oidc-my-access`). This self-service page shows your own OIDC or SCIM groups, matching RBAC roles and assignment sources, current HA permissions and allowed dashboards. Click **Refresh** after editing roles or signing in again.
+Open **My access** in the HA sidebar (or `/oidc-my-access`). This self-service page shows your own OIDC or SCIM groups, matching RBAC roles and assignment sources, current HA permissions and allowed dashboards. Click **Refresh** after editing roles or signing in again, or **Log out** to end your Home Assistant session.
 
 Groups reflect the last verified OIDC sign-in and survive HA restarts. For SCIM-managed accounts, provisioned groups are authoritative, survive restarts and update without another login. The page distinguishes a missing fresh login, an account without OIDC credentials, and a successful login that supplied no groups. It also indicates when an allowed dashboard is hidden by HA's administrator-only or sidebar setting.
 
