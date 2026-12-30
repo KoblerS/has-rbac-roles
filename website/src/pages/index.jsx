@@ -1,11 +1,13 @@
 import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 export default function Home() {
   return (
     <Layout title="Documentation" description="Installation and usage documentation for the OpenID Connect and Dashboard RBAC Home Assistant integration.">
       <main className="container docs-home-basic">
+        <img className="project-logo" src={useBaseUrl('/img/logo.png')} alt="hass-oidc-rbac" width="280" height="275" />
         <h1>OpenID Connect & Dashboard RBAC</h1>
         <p>Documentation for the Home Assistant integration that combines OpenID Connect login with dashboard roles and permissions.</p>
         <p>Requires Home Assistant 2026.11 or newer. Install through Marketplace as a custom integration or use a release ZIP.</p>

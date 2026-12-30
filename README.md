@@ -1,5 +1,7 @@
 # OpenID Connect & Dashboard RBAC
 
+<img src="docs/logo.png" alt="hass-oidc-rbac logo" width="320">
+
 [![Latest release](https://img.shields.io/github/v/release/KoblerS/hass-oidc-rbac)](https://github.com/KoblerS/hass-oidc-rbac/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 [![Marketplace: Custom repository](https://img.shields.io/badge/Marketplace-Custom_repository-orange.svg)](https://koblers.github.io/hass-oidc-rbac/docs/installation/)

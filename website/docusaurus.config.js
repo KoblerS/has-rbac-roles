@@ -3,7 +3,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 const config = {
   title: 'OpenID Connect & Dashboard RBAC',
   tagline: 'Documentation for the Home Assistant integration.',
-  favicon: 'img/favicon.svg',
+  favicon: 'img/favicon.png',
   url: 'https://koblers.github.io',
   baseUrl: '/hass-oidc-rbac/',
   organizationName: 'KoblerS',
@@ -24,7 +24,7 @@ const config = {
     colorMode: {defaultMode: 'light', respectPrefersColorScheme: true},
     navbar: {
       title: 'OIDC + RBAC',
-      logo: {alt: 'OpenID Connect and Dashboard RBAC', src: 'img/logo.svg'},
+      logo: {alt: 'OpenID Connect and Dashboard RBAC', src: 'img/logo-icon.png'},
       items: [
         {to: '/docs/installation', label: 'Get started', position: 'left'},
         {to: '/docs/keycloak', label: 'Keycloak', position: 'left'},
