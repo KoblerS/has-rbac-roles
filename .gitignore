@@ -8,3 +8,5 @@ htmlcov/
 *.egg-info/
 tests/testing_config/
 .pytest_logs.log
+website/build/
+.docusaurus/

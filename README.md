@@ -6,6 +6,8 @@
 
 One Home Assistant integration for OpenID Connect/SSO login and dashboard access control. Built on [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth) by Christiaan Goossens, with its provider setup wizard, discovery/JWKS checks and login pages, extended with dashboard roles and multiple OIDC groups per Home Assistant role.
 
+[Documentation website](https://koblers.github.io/hass-oidc-rbac/) · [Installation guide](https://koblers.github.io/hass-oidc-rbac/docs/installation/) · [Keycloak setup](https://koblers.github.io/hass-oidc-rbac/docs/keycloak/)
+
 ## Features
 
 - Guided provider setup for Authentik, Authelia, Pocket ID and generic OIDC.
@@ -77,6 +79,18 @@ Existing original-plugin YAML login configurations remain supported. The combine
 Dashboard restrictions alone do not restrict entity states, history or service calls. The Read only global scope additionally enforces HA’s built-in control restrictions; other HA panels retain existing HA permissions, while Dashboard only hides their sidebar entries. The guards use internal Home Assistant WebSocket APIs. Unsupported handler interfaces fail integration setup; HA itself continues without those guards. Check setup logs and access after upgrades. Test allowed dashboards, forbidden direct URLs and direct `lovelace/config` requests before production use.
 
 This fork has automated tests against Home Assistant 2026.11. It still requires validation on your own running HA instance with your identity provider.
+
+## Documentation website
+
+The Docusaurus documentation lives in `website/`. GitHub Pages publishes it on **release published** and **workflow_dispatch**. A manual run accepts a source ref (default: `main`); published releases build their exact tag. Documentation pull requests are built without deployment.
+
+```sh
+npm --prefix website ci
+npm run docs:start
+npm run docs:build
+```
+
+See the [publishing guide](https://koblers.github.io/hass-oidc-rbac/docs/development/) for workflow details.
 
 ## Development and attribution
 

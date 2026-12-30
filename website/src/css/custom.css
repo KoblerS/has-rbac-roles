@@ -1,0 +1,29 @@
+:root {
+  --ifm-color-primary: #12677d;
+  --ifm-color-primary-dark: #105d71;
+  --ifm-color-primary-darker: #0f576a;
+  --ifm-color-primary-darkest: #0d4858;
+  --ifm-color-primary-light: #14718a;
+  --ifm-color-primary-lighter: #157791;
+  --ifm-color-primary-lightest: #1787a4;
+  --docusaurus-highlighted-code-line-bg: rgba(18, 103, 125, .09);
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #65cde7;
+  --ifm-color-primary-dark: #43c2e1;
+  --ifm-color-primary-darker: #32bddd;
+  --ifm-color-primary-darkest: #1e9dbb;
+  --ifm-color-primary-light: #87d8ed;
+  --ifm-color-primary-lighter: #98ddf0;
+  --ifm-color-primary-lightest: #cbeef8;
+}
+.docs-home-basic { max-width: 900px; padding-top: 3rem; padding-bottom: 3rem; }
+.docs-home-basic h1 { font-size: 2.25rem; }
+.docs-home-basic h2 { margin-top: 2rem; font-size: 1.5rem; }
+.documentation-links { padding-left: 1.25rem; }
+.documentation-links li { margin-bottom: .9rem; }
+.documentation-links span { display: block; margin-top: .15rem; color: var(--ifm-color-emphasis-700); }
+@media (max-width: 600px) {
+  .docs-home-basic { padding-top: 1.5rem; }
+  .docs-home-basic h1 { font-size: 1.8rem; }
+}
