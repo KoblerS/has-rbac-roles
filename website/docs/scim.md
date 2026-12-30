@@ -9,7 +9,7 @@ The integration can receive users, groups and account deactivations through a SC
 1. Set up OIDC and a permanent Home Assistant owner account first.
 2. Open the integration's **Configure → SCIM provisioning** menu.
 3. Enable the API and choose the default HA permissions for new accounts: **Read only** or **User**. Dashboard RBAC roles can subsequently change these permissions.
-4. Copy the provisioning token from the next screen. It is shown once; only its SHA-256 hash is stored. Generate a new token through the same menu if it is lost.
+4. Copy the provisioning token from the next screen. It is shown once. Generate a new token through the same menu if it is lost.
 5. Configure your provisioning client with `https://ha.example.org/auth/oidc/scim/v2` and the token as a bearer credential. Use HTTPS.
 
 Settings apply immediately. Rotating the token rejects subsequent requests with the old token. Disabling the API stops provisioning requests while keeping managed accounts, memberships and deactivations.

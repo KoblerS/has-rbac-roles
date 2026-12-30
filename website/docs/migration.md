@@ -4,11 +4,11 @@ title: Migration & updates
 
 # Replace the original plugin or update this one
 
-The integration keeps the technical domain `auth_oidc`, its provider identity and the callback path `/auth/oidc/callback`. This allows existing OIDC credentials and configuration entries to be reused.
+You can keep your existing OIDC configuration and linked accounts by following the migration steps below.
 
 ## From hass-oidc-auth
 
-This fork uses the same integration domain. To retain your existing HA configuration entry, use a manual file replacement:
+To retain your existing configuration, replace the installed integration files:
 
 1. Keep the existing OIDC entry and a working local administrator login.
 2. Download this release's installation ZIP.
@@ -30,11 +30,11 @@ Dashboard RBAC is disabled by default on an original-plugin upgrade unless stand
 4. Verify that the standalone entry's roles, users and group assignments were imported.
 5. Remove the standalone entry and `/config/custom_components/dashboard_rbac` after verification.
 
-The import happens once when the combined entry has no RBAC settings. Imported settings enable RBAC. Both sets of guards cannot be active simultaneously.
+The import happens once when the combined entry has no RBAC settings. Imported settings enable RBAC. Do not enable both integrations at the same time.
 
 ## Update an installed version
 
-Install the available update through **Settings → Updates** (Marketplace creates an update entity) or replace the integration directory from the release ZIP. Restart HA once, then reload open browsers to refresh assets and the panel list.
+Install the available update through **Settings → Updates** (Marketplace creates an update entity) or replace the integration directory from the release ZIP. Restart HA once, then reload open browsers to show the updated interface.
 
 Settings changes afterward apply live. You do not need to restart HA after editing credentials or roles.
 

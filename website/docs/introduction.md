@@ -25,7 +25,7 @@ A successful login does not automatically assign a dashboard role. Start by chec
 4. Open [My access](my-access.md) to verify the result with a non-owner account.
 
 :::info Supported environment
-Requires Home Assistant **2026.11 or newer**. This is an independent community integration and uses internal HA interfaces for dashboard access control. Keep your installation current and verify access after updates.
+Requires Home Assistant **2026.11 or newer**. This is an independent community integration. Keep your installation current and verify access after updates.
 :::
 
-The code is MIT licensed and incorporates [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth) by Christiaan Goossens. See [About this project](about.md) for attribution.
+The integration is MIT licensed and incorporates [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth) by Christiaan Goossens. See [About this project](about.md) for attribution.

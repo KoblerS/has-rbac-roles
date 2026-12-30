@@ -2,34 +2,30 @@
 title: Sessions & persistent groups
 ---
 
-# What persists across restarts
+# Sign-in and groups after a restart
 
-OIDC proves the identity at login. Home Assistant then creates its own access and refresh tokens for the HA session. The integration separately stores verified group names for dashboard and role decisions.
-
-| Data | Storage/behavior |
-| --- | --- |
-| Raw OIDC ID token / access token | Used during the login flow; not durably stored by this integration. |
-| Verified OIDC groups | `/config/.storage/auth_oidc.group_memberships`, with verification time and provider/client/claim context. |
-| HA authentication and refresh-token data | Managed by HA under `/config/.storage/auth`. |
-| Client credentials and integration settings | Managed by HA in its configuration entries. |
-| Original HA groups before scoped changes | Stored for restoration when scope management ends. |
-
-## Normal HA restarts
-
-Verified memberships are loaded before scoped permissions are reconciled. Existing HA sessions can retain their roles without another OIDC login.
-
-After the first upgrade to this feature, complete one successful OIDC login to seed the cache. Older versions did not save group memberships, so they cannot be reconstructed from an old HA session alone.
-
-A cached membership can authorize an existing HA session. It cannot authenticate a new OIDC login or replace token validation.
+Home Assistant keeps your sign-in and the groups received at your last successful OIDC login. After a normal restart, you can continue using your assigned dashboards without signing in again.
 
 ## Changes in the identity provider
 
-A successful OIDC login replaces the stored groups, including an empty list or removed groups. Refreshing a HA access token does not query Keycloak for new memberships. Existing sessions use the last verified groups until another OIDC login occurs.
+For OIDC-managed accounts, sign out and sign in again to receive changes to your groups. Refreshing the page alone does not update them.
+
+For SCIM-managed accounts, groups and deactivations apply when your provisioning service synchronizes them. Another sign-in is not required. See [SCIM provisioning](scim.md).
 
 ## Changes in the integration
 
-Client credentials and authentication settings apply immediately for new sign-ins. The running OIDC client is replaced, and unfinished login states are canceled so they cannot finish with mixed settings. Start a fresh login attempt after changing these settings.
+Changes to client credentials, authentication settings, dashboard roles and SCIM settings through **Configure** apply without a restart.
 
-Changing the provider/client identity or group claim separates the membership context and may require fresh verification. Changing a secret for the same client does not itself create a new membership context.
+If you change authentication settings while a sign-in is in progress, start that sign-in again. Existing Home Assistant sessions remain connected.
 
-Installing new plugin code still needs one HA restart. The temporary, unfinished OIDC login state is intentionally not a durable authenticated session.
+Changing the identity provider, client ID or group mapping may require another OIDC sign-in before your groups are available.
+
+## Updating the integration
+
+After installing an update, restart Home Assistant once and reload your browser.
+
+When upgrading from a version that did not retain groups, sign in through OIDC once. Your groups will then remain available after subsequent restarts.
+
+## Log out
+
+Use **Log out** on [My access](my-access.md), or sign out through your Home Assistant profile. This ends your Home Assistant session. Your identity provider may keep its own SSO session, so signing in again can happen without another password prompt.

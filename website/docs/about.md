@@ -10,7 +10,7 @@ The original copyright and permission notice is retained in [LICENSE.md](https:/
 
 ## Scope of the integration
 
-Dashboard RBAC wraps internal HA WebSocket interfaces. It filters navigation and checks Lovelace configuration access. Optional global role scopes use HA's built-in permission groups.
+Dashboard RBAC controls which dashboards a user can see and open. Role scopes can also assign global Read only, User or Administrator permissions.
 
 The project is not a complete tenant-isolation system or a general per-entity permission editor. Review [Roles & permissions](roles.md) before choosing scopes for guests or other restricted accounts.
 
