@@ -10,6 +10,7 @@ One Home Assistant integration for OpenID Connect/SSO login and dashboard access
 
 ## Features
 
+- Optional SCIM 2.0 target for users, authoritative groups and account deactivation. [SCIM setup](https://koblers.github.io/hass-oidc-rbac/docs/scim/).
 - Guided provider setup for Authentik, Authelia, Pocket ID and generic OIDC.
 - Existing token verification, PKCE, user linking and device sign-in from upstream.
 - Multiple administrator, user and read-only groups; any exact match is sufficient.
@@ -44,9 +45,9 @@ Backend permission changes take effect on subsequent requests. Panel updates are
 
 ## View your current groups and access
 
-Open **My access** in the HA sidebar (or `/oidc-my-access`). This self-service page shows your own OIDC groups, matching RBAC roles and assignment sources, current HA permissions and allowed dashboards. Click **Refresh** after editing roles or signing in again.
+Open **My access** in the HA sidebar (or `/oidc-my-access`). This self-service page shows your own OIDC or SCIM groups, matching RBAC roles and assignment sources, current HA permissions and allowed dashboards. Click **Refresh** after editing roles or signing in again.
 
-Groups reflect the last verified OIDC sign-in and survive HA restarts. The page distinguishes a missing fresh login, an account without OIDC credentials, and a successful login that supplied no groups. It also indicates when an allowed dashboard is hidden by HA's administrator-only or sidebar setting.
+Groups reflect the last verified OIDC sign-in and survive HA restarts. For SCIM-managed accounts, provisioned groups are authoritative, survive restarts and update without another login. The page distinguishes a missing fresh login, an account without OIDC credentials, and a successful login that supplied no groups. It also indicates when an allowed dashboard is hidden by HA's administrator-only or sidebar setting.
 
 The page is available to non-admin users even when no dashboards are assigned. Its authenticated WebSocket command returns only the current user's data and never tokens, client secrets or other users' profiles. It is a dedicated sidebar page, not a modification of Home Assistant's built-in profile screen.
 

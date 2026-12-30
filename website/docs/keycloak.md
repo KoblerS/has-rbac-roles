@@ -70,3 +70,7 @@ If My access says the last login supplied no groups, check the mapper, its claim
 Open **Configure → Add role**, set the name to `Guest`, select the intended dashboard and enter `guests` in **OIDC groups**. Choose **Dashboard only** to retain existing HA rights while limiting the sidebar to assigned dashboards and My access.
 
 Enable dashboard RBAC after checking the assignments. Verify the result with an ordinary, non-owner user. An Administrator scope grants full HA access and bypasses dashboard restrictions.
+
+## Provision accounts through SCIM
+
+For account creation, group synchronization and deactivation, follow the [Keycloak SCIM instructions](./scim.md#keycloak). They cover an outbound provisioner, service account access, subject mapping and a test synchronization. Keycloak’s own SCIM server endpoints are not an outbound provisioning client.

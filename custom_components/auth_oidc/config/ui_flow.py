@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import secrets
 from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
@@ -767,10 +769,67 @@ class IntegratedOptionsFlow(DashboardRBACOptionsFlow, OIDCOptionsFlowHandler):
 
     async def async_step_init(self, user_input=None):
         del user_input
-        options = ["credentials", "authentication", "access_control", "add_role"]
+        options = [
+            "credentials",
+            "authentication",
+            "scim",
+            "access_control",
+            "add_role",
+        ]
         if self._settings["roles"]:
             options.extend(["edit_role", "delete_role"])
         return self.async_show_menu(step_id="init", menu_options=options)
+
+    async def async_step_scim(self, user_input=None):
+        """Configure provisioning and issue a token that is shown only once."""
+        self._auth_step = True
+        current = dict(self._entry.options.get("scim", {}))
+        if user_input is not None:
+            current.update(
+                {
+                    "enabled": user_input["enabled"],
+                    "default_scope": user_input["default_scope"],
+                }
+            )
+            token = None
+            if current["enabled"] and (
+                user_input.get("rotate_token") or not current.get("token_hash")
+            ):
+                token = secrets.token_urlsafe(32)
+                current["token_hash"] = hashlib.sha256(token.encode()).hexdigest()
+            self.hass.config_entries.async_update_entry(
+                self._entry, options={**self._entry.options, "scim": current}
+            )
+            if token:
+                return self.async_show_form(
+                    step_id="scim_token",
+                    data_schema=vol.Schema({}),
+                    description_placeholders={
+                        "token": token,
+                        "endpoint": "/auth/oidc/scim/v2",
+                    },
+                )
+            return self.async_create_entry(title="", data={})
+        return self.async_show_form(
+            step_id="scim",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        "enabled", default=current.get("enabled", False)
+                    ): bool,
+                    vol.Required(
+                        "default_scope",
+                        default=current.get("default_scope", "read_only"),
+                    ): vol.In({"read_only": "Read only", "user": "User"}),
+                    vol.Optional("rotate_token", default=False): bool,
+                }
+            ),
+        )
+
+    async def async_step_scim_token(self, user_input=None):
+        """Finish without storing the raw token in entry data."""
+        del user_input
+        return self.async_create_entry(title="", data={})
 
     async def async_step_credentials(self, user_input=None):
         """Update client credentials while retaining dashboard assignments."""

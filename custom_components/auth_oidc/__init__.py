@@ -38,6 +38,7 @@ from .profile import async_setup_profile
 from .provider import OpenIDAuthProvider, has_login_hook
 from .rbac import async_setup_rbac
 from .runtime import LiveOIDC, create_client
+from .scim import async_setup_scim
 from .stores.rate_limit import WrongCodeRateLimit
 from .stores.state_store import StateStore
 from .tools.types import OIDCWelcomeOptions
@@ -77,6 +78,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     my_config = convert_ui_config_entry_to_internal_format(config_data)
 
     await async_setup_profile(hass)
+    await async_setup_scim(hass, entry)
     await async_setup_rbac(hass, entry)
     await _setup_oidc_provider(hass, my_config)
     return True

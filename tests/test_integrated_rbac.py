@@ -84,13 +84,14 @@ async def test_groups_use_own_credential_and_current_login_metadata(hass):
         await async_add_entry(hass)
     provider = hass.auth.get_auth_provider("auth_oidc", "default")
     user = SimpleNamespace(
+        id="local-user",
         credentials=[
             SimpleNamespace(
                 auth_provider_type="auth_oidc",
                 auth_provider_id="default",
                 data={"sub": "subject"},
             )
-        ]
+        ],
     )
     provider._user_meta["subject"] = {"groups": ["visitors"]}
     assert groups_for_user(hass, user) == {"visitors"}

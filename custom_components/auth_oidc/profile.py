@@ -20,7 +20,9 @@ def membership_info(hass, user):
     """Describe whether memberships came from this runtime or durable storage."""
     metadata = list(user_details(hass, user))
     source = (
-        "live"
+        "scim"
+        if any(item.get("groups_source") == "scim" for item in metadata)
+        else "live"
         if any(item.get("groups_source") == "live" for item in metadata)
         else "persisted"
         if any(item.get("groups_source") == "persisted" for item in metadata)
@@ -133,7 +135,7 @@ async def async_setup_profile(hass):
         webcomponent_name="auth-oidc-profile",
         sidebar_title="My access",
         sidebar_icon="mdi:account-key-outline",
-        module_url="/static/auth_oidc/profile.js?v=0.4.6",
+        module_url="/static/auth_oidc/profile.js?v=0.5.0",
         require_admin=False,
     )
     hass.data["auth_oidc_profile_registered"] = True

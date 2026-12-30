@@ -3,6 +3,14 @@
 
 def user_details(hass, user):
     """Yield current metadata for credentials owned by the active provider."""
+    scim = hass.data.get("auth_oidc_scim")
+    if scim is not None and scim.managed(user.id):
+        yield {
+            "groups": scim.groups_for_user(user.id),
+            "groups_source": "scim",
+            "verified_at": scim.data["users"][user.id]["modified"],
+        }
+        return
     active = [
         provider
         for provider in hass.auth.auth_providers

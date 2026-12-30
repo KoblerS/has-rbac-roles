@@ -48,3 +48,5 @@ If groups are present but no role matches, compare their spelling, case and lead
 If a dashboard is allowed but hidden by **administrator-only** or **sidebar** settings, My access shows that conflict. A User or Read only role does not override HA's administrator-only sidebar setting.
 
 The page returns only the signed-in user's information. It does not expose tokens, secrets or other users' profiles.
+
+For SCIM-managed accounts, the Groups section shows provisioned memberships and identifies SCIM as their source. These groups apply immediately when provisioning updates arrive, including when all memberships are removed. See [SCIM provisioning](./scim.md).

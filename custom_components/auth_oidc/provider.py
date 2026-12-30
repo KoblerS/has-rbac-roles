@@ -411,6 +411,13 @@ class OpenIDAuthProvider(AuthProvider):
     ) -> Credentials:
         """Get credentials based on the flow result."""
         sub = flow_result["sub"]
+        scim = self.hass.data.get("auth_oidc_scim")
+        if scim is not None and any(
+            item.get("subject") == sub
+            and (item.get("deleted") or not item["attributes"]["active"])
+            for item in scim.data["users"].values()
+        ):
+            raise InvalidAuthError("This account was deactivated by SCIM")
         meta = self._user_meta.get(sub)
         if meta is None:
             raise InvalidAuthError("No OIDC user info found for this sign in")

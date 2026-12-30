@@ -29,7 +29,7 @@ class AuthOIDCProfile extends HTMLElement {
       <header><ha-menu-button></ha-menu-button><h1>My access</h1><button id="refresh">Refresh</button></header>
       <main><p id="status" role="status" aria-live="polite">Loading your access…</p><p id="error" role="alert" hidden></p>
         <section><h2>Home Assistant account</h2><p id="name"></p><div id="permissions" class="tags"></div><p id="rbac" class="muted"></p></section>
-        <section><h2>OIDC groups</h2><div id="groups" class="tags"></div><p id="group-status" class="muted"></p></section>
+        <section><h2>Groups</h2><div id="groups" class="tags"></div><p id="group-status" class="muted"></p></section>
         <section><h2>Assigned roles</h2><ul id="roles"></ul><p id="roles-empty" class="muted" hidden>No matching roles.</p></section>
         <section><h2>Allowed dashboards</h2><ul id="dashboards"></ul><p id="dashboards-empty" class="muted" hidden>No dashboards are currently allowed.</p></section>
       </main>`;
@@ -103,7 +103,7 @@ class AuthOIDCProfile extends HTMLElement {
       ? "No verified OIDC groups are stored for this account. Sign out and sign in through OIDC to receive them."
       : profile.oidc_status === "not_linked"
         ? "This HA account has no linked OIDC credentials. Direct role assignments can still apply."
-        : profile.oidc_groups.length ? (profile.oidc_groups_source === "persisted" ? "Groups restored from your last verified OIDC sign-in. They remain available after Home Assistant restarts. Membership changes require another OIDC login." : "Groups received at your last successful OIDC sign-in. Membership changes require another OIDC login.") : "Your last OIDC sign-in supplied no groups. Check the identity provider’s group mapper.";
+        : profile.oidc_groups_source === "scim" ? "Groups managed by SCIM. Provisioning changes apply immediately." : profile.oidc_groups.length ? (profile.oidc_groups_source === "persisted" ? "Groups restored from your last verified OIDC sign-in. They remain available after Home Assistant restarts. Membership changes require another OIDC login." : "Groups received at your last successful OIDC sign-in. Membership changes require another OIDC login.") : "Your last OIDC sign-in supplied no groups. Check the identity provider’s group mapper.";
     if (profile.oidc_verified_at) {
       root.getElementById("group-status").textContent += ` Verified: ${new Date(profile.oidc_verified_at).toLocaleString()}.`;
     }

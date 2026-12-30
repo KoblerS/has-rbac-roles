@@ -92,7 +92,8 @@
           "delete_role": "Delete role",
           "authentication": "Authentication settings",
           "access_control": "Enable or disable dashboard RBAC",
-          "credentials": "Client credentials"
+          "credentials": "Client credentials",
+          "scim": "SCIM provisioning"
         }
       },
       "edit_role": {
@@ -146,6 +147,19 @@
           "client_type": "Client type",
           "client_secret": "Client secret"
         }
+      },
+      "scim": {
+        "title": "SCIM provisioning",
+        "description": "Provision OIDC users and authoritative groups through SCIM 2.0. externalId must match the raw OIDC subject (sub). Settings apply immediately. Disabling the API keeps managed memberships and deactivated accounts.",
+        "data": {
+          "enabled": "Enable SCIM API",
+          "default_scope": "Default HA permissions for new accounts",
+          "rotate_token": "Generate a new provisioning token"
+        }
+      },
+      "scim_token": {
+        "title": "Save your provisioning token",
+        "description": "Copy this token now. It cannot be shown again; generate a new one if lost.\n\n**Token:** `{token}`\n\n**Endpoint:** `{endpoint}` (append to your HTTPS Home Assistant URL)."
       }
     },
     "error": {
