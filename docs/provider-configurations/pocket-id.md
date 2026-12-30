@@ -6,11 +6,9 @@
 
 ## Step 1. Install the integration
 
-Make sure that you have fully installed the latest release of the integration. The easiest way to install the integration is through [the Home Assistant Community Store (HACS)](https://hacs.xyz/). You can find usage instructions for HACS here: https://hacs.xyz/docs/use/.
+Install through **Settings → Marketplace → Add from link**, using `https://github.com/KoblerS/hass-oidc-rbac`. Connect GitHub when prompted, add the public repository and install the integration. Restart HA after installation.
 
-After installing HACS, search for "OpenID Connect" in the HACS search box or click the button below:
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=christiaangoossens&repository=hass-oidc-auth&category=Integration)
+[Marketplace installation guide](https://koblers.github.io/hass-oidc-rbac/docs/installation/)
 
 ## Step 2. Configure Pocket ID
 

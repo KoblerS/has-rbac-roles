@@ -27,7 +27,7 @@ class Policy:  # pylint: disable=too-few-public-methods
         """Dashboard-only roles expose assigned dashboards and the access profile."""
         if panel.get("component_name") == "lovelace":
             return self.allows(user, path)
-        if path == "oidc-my-access":
+        if path in {"oidc-my-access", "profile", "notfound"}:
             return True
         if not self.enabled or getattr(user, "is_owner", False):
             return True

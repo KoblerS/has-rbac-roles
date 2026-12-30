@@ -8,13 +8,19 @@ The integration keeps the technical domain `auth_oidc`, its provider identity an
 
 ## From hass-oidc-auth
 
-1. Keep the existing HA OIDC configuration entry and a working local administrator login.
-2. Remove the original distribution from HACS management so its updates do not overwrite this fork.
-3. Install this repository's `custom_components/auth_oidc` folder in its place.
-4. Restart Home Assistant.
-5. Open the retained integration's **Configure** menu, create dashboard roles and enable RBAC after checking assignments.
+This fork uses the same integration domain. To retain your existing HA configuration entry, use a manual file replacement:
 
-Do not run both distributions of `auth_oidc`. For an original-plugin upgrade, dashboard RBAC is disabled by default unless standalone settings were imported.
+1. Keep the existing OIDC entry and a working local administrator login.
+2. Download this release's installation ZIP.
+3. Replace the original `custom_components/auth_oidc` directory with this version.
+4. Restart Home Assistant.
+5. Open the retained integration's **Configure** menu and check its settings.
+
+Do not install both distributions or apply updates for the original repository afterward. Marketplace does not uninstall a configured integration while preserving its setup: **Delete and uninstall** removes the integration setup. Do not use that operation for a configuration-preserving migration.
+
+For a fresh Marketplace-managed installation, remove the old integration setup and uninstall its distribution, then [add this repository through Marketplace](installation.md#install-with-marketplace) and configure it again. This requires re-entering the OIDC configuration.
+
+Dashboard RBAC is disabled by default on an original-plugin upgrade unless standalone RBAC settings are imported.
 
 ## From standalone Dashboard RBAC
 
@@ -28,7 +34,7 @@ The import happens once when the combined entry has no RBAC settings. Imported s
 
 ## Update an installed version
 
-Download the new release in HACS or replace the integration directory from the release ZIP. Restart HA once, then reload open browsers to refresh assets and the panel list.
+Install the available update through **Settings → Updates** (Marketplace creates an update entity) or replace the integration directory from the release ZIP. Restart HA once, then reload open browsers to refresh assets and the panel list.
 
 Settings changes afterward apply live. You do not need to restart HA after editing credentials or roles.
 

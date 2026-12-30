@@ -113,3 +113,31 @@ async def test_profile_reports_admin_only_dashboard_conflicts(hass):
         {"path": "wirte", "title": "Wirte", "admin_only": True, "show_in_sidebar": True}
     ]
     assert profile(hass, user, include_dashboards=False)["dashboards"] == []
+
+
+async def test_native_profile_route_remains_available_to_dashboard_only_users(hass):
+    with mock_oidc_responses():
+        entry = await async_add_entry(hass)
+    await hass.auth.async_create_user("Owner")
+    user = await hass.auth.async_create_user("Guest")
+    settings = {
+        "enabled": True,
+        "roles": {"Guest": []},
+        "users": {user.id: ["Guest"]},
+        "oidc_groups": {},
+        "scopes": {"Guest": "dashboard_only"},
+    }
+    hass.config_entries.async_update_entry(entry, options={"rbac": settings})
+    await hass.async_block_till_done()
+    results = []
+    connection = SimpleNamespace(hass=hass, user=user, send_message=results.append)
+    hass.data["websocket_api"]["get_panels"][0](
+        hass, connection, {"id": 1, "type": "get_panels"}
+    )
+    panels = results[0]["result"]
+    assert panels["profile"]["url_path"] == "profile"
+    assert panels["profile"]["component_name"] == "profile"
+    assert "notfound" in panels
+    assert "oidc-my-access" in panels
+    assert "config" not in panels
+    assert "history" not in panels

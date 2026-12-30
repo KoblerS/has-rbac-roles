@@ -19,7 +19,7 @@ A successful login does not automatically assign a dashboard role. Start by chec
 
 ## Your first setup
 
-1. [Install the integration](installation.md) through HACS or a release ZIP.
+1. [Install the integration](installation.md) through Marketplace or a release ZIP.
 2. [Configure your OIDC client](oidc-setup.md). If you use Keycloak, follow the [Keycloak guide](keycloak.md).
 3. [Create a dashboard role](roles.md) and assign a user or group.
 4. Open [My access](my-access.md) to verify the result with a non-owner account.

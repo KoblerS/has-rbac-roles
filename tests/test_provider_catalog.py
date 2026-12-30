@@ -33,21 +33,20 @@ def test_provider_fallbacks(provider_key):
     """Unknown providers should fall back to neutral defaults."""
     assert get_provider_config(provider_key or "unknown") == {}
     assert get_provider_name(provider_key) == "Unknown Provider"
-    assert (
-        get_provider_docs_url(provider_key) == f"{REPO_ROOT_URL}/docs/configuration.md"
-    )
+    assert get_provider_docs_url(provider_key) == f"{REPO_ROOT_URL}/docs/oidc-setup/"
 
 
 @pytest.mark.parametrize(
     ("provider_key", "expected_suffix"),
     [
-        ("authentik", "/docs/provider-configurations/authentik.md"),
-        ("authelia", "/docs/provider-configurations/authelia.md"),
-        ("pocketid", "/docs/provider-configurations/pocket-id.md"),
-        ("kanidm", "/docs/provider-configurations/kanidm.md"),
-        ("microsoft", "/docs/provider-configurations/microsoft-entra.md"),
+        ("authentik", "/docs/oidc-setup/"),
+        ("authelia", "/docs/oidc-setup/"),
+        ("pocketid", "/docs/oidc-setup/"),
+        ("kanidm", "/docs/oidc-setup/"),
+        ("microsoft", "/docs/oidc-setup/"),
+        ("keycloak", "/docs/keycloak/"),
     ],
 )
 def test_provider_docs_urls(provider_key, expected_suffix):
-    """Known providers should point to provider-specific docs."""
+    """Provider help links should use the published documentation website."""
     assert get_provider_docs_url(provider_key) == f"{REPO_ROOT_URL}{expected_suffix}"

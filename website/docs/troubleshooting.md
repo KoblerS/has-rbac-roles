@@ -61,3 +61,8 @@ If no snapshot exists for a newly changed provider/client/claim context, a fresh
 The message alone does not identify its cause. A denied Lovelace configuration request can be an expected RBAC decision. An invalid HA session on `/api/websocket` or `/auth/token` is an authentication issue.
 
 Check My access, the requested dashboard and recent login logs. Include the operation name and sanitized logs when [reporting an issue](https://github.com/KoblerS/hass-oidc-rbac/issues).
+
+
+## Cannot open the native profile or sign out
+
+Dashboard-only filtering must retain the native HA profile route. Update to **v0.4.7 or newer**, restart once and reload the browser. Open the account button or `/profile`; Energy, History and Media remain hidden for Dashboard-only users.

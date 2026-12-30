@@ -9,7 +9,7 @@ from typing import Any
 
 DEFAULT_TITLE = "OpenID Connect (SSO)"
 DOMAIN = "auth_oidc"
-REPO_ROOT_URL = "https://github.com/christiaangoossens/hass-oidc-auth/tree/v1.4.0"
+REPO_ROOT_URL = "https://koblers.github.io/hass-oidc-rbac"
 
 ## ===
 ## Config keys

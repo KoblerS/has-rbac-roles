@@ -21,16 +21,5 @@ def get_provider_name(key: str | None) -> str:
 
 def get_provider_docs_url(key: str | None) -> str:
     """Return documentation URL for a provider key."""
-    base_url = REPO_ROOT_URL + "/docs/provider-configurations"
-
-    provider_docs = {
-        "authentik": f"{base_url}/authentik.md",
-        "authelia": f"{base_url}/authelia.md",
-        "pocketid": f"{base_url}/pocket-id.md",
-        "kanidm": f"{base_url}/kanidm.md",
-        "microsoft": f"{base_url}/microsoft-entra.md",
-    }
-
-    if key in provider_docs:
-        return provider_docs[key]
-    return REPO_ROOT_URL + "/docs/configuration.md"
+    page = "keycloak" if key == "keycloak" else "oidc-setup"
+    return f"{REPO_ROOT_URL}/docs/{page}/"

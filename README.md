@@ -2,7 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/KoblerS/hass-oidc-rbac)](https://github.com/KoblerS/hass-oidc-rbac/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
-[![HACS: Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=KoblerS&repository=hass-oidc-rbac&category=integration)
+[![Marketplace: Custom repository](https://img.shields.io/badge/Marketplace-Custom_repository-orange.svg)](https://koblers.github.io/hass-oidc-rbac/docs/installation/)
 
 One Home Assistant integration for OpenID Connect/SSO login and dashboard access control. Built on [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth) by Christiaan Goossens, with its provider setup wizard, discovery/JWKS checks and login pages, extended with dashboard roles and multiple OIDC groups per Home Assistant role.
 
@@ -27,7 +27,7 @@ The client setup explicitly asks for **Public** or **Confidential**. Public uses
 
 Register your OIDC client with callback URL `<your HA URL>/auth/oidc/callback`. Follow the wizard to validate discovery, enter client credentials, configure groups and choose user linking behavior. Keep a working local administrator login while testing the setup.
 
-The code includes the generated login-page stylesheet. HACS can install this repository as a custom repository of type **Integration** when it is accessible to your HACS installation. Private repositories require authenticated access.
+The code includes the generated login-page stylesheet. In **Settings → Marketplace → Add from link**, enter `https://github.com/KoblerS/hass-oidc-rbac`, connect GitHub when prompted, and install the integration. Marketplace requires a public repository and still reads the compatibility metadata in `hacs.json`. See the [official Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/#custom-repositories).
 
 ## Configure dashboards without YAML
 
@@ -52,7 +52,7 @@ The page is available to non-admin users even when no dashboards are assigned. I
 
 ## Global permissions per dashboard role
 
-The role editor offers **Dashboard only**, **Read only**, **User** and **Administrator**. Existing roles default to Dashboard only and retain existing HA permissions. Dashboard only shows assigned dashboards and My access in the sidebar, hiding HA system panels such as Energy, Activity, History and Media. A matching User or Read only role retains HA system panels; an Administrator role and the owner retain all panels allowed by HA. A dashboard-only assignment also hides system panels for an existing HA administrator while retaining their underlying privileges. Sidebar hiding does not block system-panel APIs. Selecting another scope replaces assigned users' instance-wide HA groups while RBAC is enabled; it is not limited to the role's dashboards.
+The role editor offers **Dashboard only**, **Read only**, **User** and **Administrator**. Existing roles default to Dashboard only and retain existing HA permissions. Dashboard only shows assigned dashboards and My access in the sidebar, hiding HA system panels such as Energy, Activity, History and Media. The native HA profile stays accessible through the account button, including sign-out and account settings. A matching User or Read only role retains HA system panels; an Administrator role and the owner retain all panels allowed by HA. A dashboard-only assignment also hides system panels for an existing HA administrator while retaining their underlying privileges. Sidebar hiding does not block system-panel APIs. Selecting another scope replaces assigned users' instance-wide HA groups while RBAC is enabled; it is not limited to the role's dashboards.
 
 The highest matching scope wins: Administrator → User → Read only. The owner and system-generated users are excluded. Administrator grants full HA access and bypasses dashboard restrictions. Read only uses HA's built-in read-only group to deny control operations. Group-based scopes are applied at OIDC login; direct assignments and role edits are applied immediately.
 
@@ -68,7 +68,7 @@ Groups are taken directly from validated OIDC login details, using the provider'
 
 ## Upgrade from the original OIDC plugin and standalone Dashboard RBAC
 
-This distribution intentionally retains domain **`auth_oidc`**, provider identity and callback URLs to preserve existing credentials and configuration entries. It **replaces** the original OIDC integration. Do not install or enable both distributions, and remove the original from HACS management so its updates do not overwrite this version. Replace the original `custom_components/auth_oidc` directory with this version and restart HA; keep its existing configuration entry.
+This distribution intentionally retains domain **`auth_oidc`**, provider identity and callback URLs to preserve existing credentials and configuration entries. It **replaces** the original OIDC integration. Do not install or enable both distributions. To retain the existing configuration entry, manually replace `custom_components/auth_oidc` with this release and restart HA. Do not apply updates for the original repository afterward. Marketplace cannot uninstall a configured integration without removing its setup; its Delete and uninstall operation is not a configuration-preserving migration.
 
 If standalone **Dashboard RBAC** is installed, disable its configuration entry first and keep the entry temporarily so its settings can be imported. Remove its `dashboard_rbac:` YAML block if present; a YAML-only installation must first save its assignments separately. After replacing the OIDC integration and restarting, this integration imports a retained standalone entry's roles, users and group mappings once, with RBAC enabled. Verify the imported assignments, then remove the standalone entry and `/config/custom_components/dashboard_rbac`. Running both guards simultaneously is rejected.
 

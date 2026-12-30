@@ -35,6 +35,8 @@ The owner and system-generated users are excluded from global group replacement.
 Dashboard only changes sidebar visibility and checks Lovelace dashboard configuration requests. It does not restrict entity states, history or system-panel APIs. User rights can therefore allow device control through APIs outside the displayed dashboards. Choose Read only when global control restrictions are required; this is not entity-by-entity isolation.
 :::
 
+The native Home Assistant profile remains reachable through the account button at `/profile`, including sign-out and account settings. Dashboard-only filtering retains this route and HA’s internal error page.
+
 ## Enable enforcement
 
 Choose **Enable or disable dashboard RBAC** and enable it after configuring the roles. It is disabled by default for new installs and original-plugin upgrades, unless standalone RBAC settings were imported.

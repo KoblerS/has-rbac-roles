@@ -16,7 +16,7 @@
 > [!IMPORTANT]
 > For HTTPS configuration make sure to have a public valid SSL certificate (i.e. LetsEncrypt), if not, use HTTP instead (more insecure) or add your Zitadel CA certificate to `network.tls_ca_path`.
 
-After installing this HACS addon, edit your `configuration.yaml` file and add:
+After installing this integration through Marketplace, edit your `configuration.yaml` file and add:
 ```yaml
 auth_oidc:
   client_id: <ClientID from above>

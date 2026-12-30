@@ -129,6 +129,29 @@ class AccessTests(unittest.TestCase):
             set(self.connection.responses[-1][1]) - {"home", "lovelace"}, set(panels)
         )
 
+    def test_native_profile_is_available_without_dashboard_permissions(self):
+        self.policy.users = {}
+        panels = {
+            "profile": {"component_name": "profile", "url_path": "profile"},
+            "notfound": {"component_name": "notfound", "url_path": "notfound"},
+            "oidc-my-access": {
+                "component_name": "custom",
+                "url_path": "oidc-my-access",
+            },
+            "energy": {"component_name": "energy", "url_path": "energy"},
+            "history": {"component_name": "history", "url_path": "history"},
+            "media-browser": {
+                "component_name": "media-browser",
+                "url_path": "media-browser",
+            },
+        }
+        filtered = self.policy.filter_panels(self.connection.user, panels)
+        self.assertEqual(filtered["profile"], panels["profile"])
+        self.assertEqual(filtered["notfound"], panels["notfound"])
+        self.assertNotIn("energy", filtered)
+        self.assertNotIn("history", filtered)
+        self.assertNotIn("media-browser", filtered)
+
     def test_default_route_falls_back_to_allowed_dashboard_or_access_profile(self):
         panels = {
             "home": {"component_name": "home", "url_path": "home"},

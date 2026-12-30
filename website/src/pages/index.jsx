@@ -8,7 +8,7 @@ export default function Home() {
       <main className="container docs-home-basic">
         <h1>OpenID Connect & Dashboard RBAC</h1>
         <p>Documentation for the Home Assistant integration that combines OpenID Connect login with dashboard roles and permissions.</p>
-        <p>Requires Home Assistant 2026.11 or newer. Install through HACS as a custom integration or use a release ZIP.</p>
+        <p>Requires Home Assistant 2026.11 or newer. Install through Marketplace as a custom integration or use a release ZIP.</p>
         <p><Link className="button button--primary" to="/docs/installation">Installation guide</Link></p>
         <h2>Documentation</h2>
         <ul className="documentation-links">
