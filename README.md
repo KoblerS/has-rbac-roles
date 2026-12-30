@@ -1,5 +1,9 @@
 # OpenID Connect & Dashboard RBAC
 
+[![Latest release](https://img.shields.io/github/v/release/KoblerS/hass-oidc-rbac)](https://github.com/KoblerS/hass-oidc-rbac/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
+[![HACS: Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=KoblerS&repository=hass-oidc-rbac&category=integration)
+
 One Home Assistant integration for OpenID Connect/SSO login and dashboard access control. Built on [hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth) by Christiaan Goossens, with its provider setup wizard, discovery/JWKS checks and login pages, extended with dashboard roles and multiple OIDC groups per Home Assistant role.
 
 ## Features
