@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an improvement to the integration or its documentation.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues first. Describe the use case and keep examples generic; do not include credentials or personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to achieve, and what is missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe how the feature should work for someone using the integration.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Related area
+      multiple: true
+      options:
+        - OIDC authentication
+        - Dashboard RBAC
+        - Global HA role scopes
+        - SCIM provisioning
+        - Configuration UI
+        - Profile / My access
+        - Documentation
+        - Other
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or current workaround
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Relevant provider/provisioner, examples, protocol documentation or mockups.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://koblers.github.io/hass-oidc-rbac/
+    about: Installation, OIDC and Keycloak setup, role scopes, SCIM and troubleshooting.
+  - name: Security vulnerability
+    url: https://github.com/KoblerS/hass-oidc-rbac/blob/main/SECURITY.md
+    about: Follow the security policy to report authentication or authorization vulnerabilities privately.

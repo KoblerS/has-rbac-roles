@@ -108,3 +108,7 @@ npm run css
 ```
 
 The original MIT copyright and permission notice is retained in [LICENSE.md](LICENSE.md). [NOTICE.md](NOTICE.md) records the imported source revision. This is an independent fork maintained by KoblerS.
+
+## Issues and suggestions
+
+Use the [issue forms](https://github.com/KoblerS/hass-oidc-rbac/issues/new/choose) to report bugs, request features or ask for setup help. Include the integration and Home Assistant versions and relevant sanitized settings. Follow [SECURITY.md](SECURITY.md) for vulnerability reports.

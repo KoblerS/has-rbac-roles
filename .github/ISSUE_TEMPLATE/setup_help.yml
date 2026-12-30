@@ -1,0 +1,48 @@
+name: Setup help
+description: Ask about provider configuration, group mapping or access assignments.
+title: "[Setup]: "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the [documentation](https://koblers.github.io/hass-oidc-rbac/), including the Keycloak and SCIM guides. Use Bug report for reproducible defects.
+        This issue is public. Never include client secrets, provisioning tokens, raw JWTs, cookies or personal user details.
+  - type: input
+    id: versions
+    attributes:
+      label: Integration and Home Assistant Core versions
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Identity provider / SCIM provisioner and versions
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to configure?
+      description: Describe the intended login, group provisioning or dashboard access behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Current setup and what you have tried
+      description: Include relevant UI settings, group mapping, role scopes, dashboard paths and the membership source shown by My access. Use generic example names.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Current result or error
+      description: Include sanitized errors or the SCIM HTTP method, endpoint and status. Omit Authorization headers and credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Documentation consulted and additional context
+      description: Link the instructions you followed and describe where you got stuck.

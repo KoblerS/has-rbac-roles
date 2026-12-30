@@ -1,0 +1,102 @@
+name: Bug report
+description: Report a problem with authentication, dashboard access or provisioning.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the documentation and existing issues before reporting a bug.
+        Issues are public. Remove client secrets, tokens, cookies and personal data from logs and screenshots. Report security vulnerabilities through [our security policy](https://github.com/KoblerS/hass-oidc-rbac/blob/main/SECURITY.md).
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      description: Exact release or commit installed.
+      placeholder: v0.5.0
+    validations:
+      required: true
+  - type: input
+    id: home_assistant_version
+    attributes:
+      label: Home Assistant Core version
+      placeholder: 2026.11.3
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - Marketplace
+        - Release ZIP / manual copy
+        - Git checkout
+        - Other (describe below)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - Setup or configuration UI
+        - OIDC sign-in or client credentials
+        - Dashboard visibility or direct access
+        - Global HA role scopes
+        - Profile / My access / sign-out
+        - Sessions or restart persistence
+        - SCIM users, groups or deactivation
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Identity provider and version
+      description: Include the outbound provisioner and its version for SCIM issues.
+      placeholder: Keycloak 26.x; separate SCIM provisioner if applicable
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Describe the setup and exact actions. For restart issues, include the sequence before and after restarting.
+      placeholder: |
+        1. Configure ...
+        2. Sign in as ...
+        3. Open ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exact error message, if any.
+    validations:
+      required: true
+  - type: textarea
+    id: access_settings
+    attributes:
+      label: Relevant authentication and access settings
+      description: |
+        For RBAC: is enforcement enabled, is the user an owner/admin, which scopes and dashboard paths are assigned, and are roles matched directly or through OIDC/SCIM groups? What membership source does My access show?
+        For SCIM: include the HTTP method, endpoint, status and sanitized request/response. Do not include Authorization headers.
+        Describe UI settings or paste a sanitized minimal configuration. Do not paste your entire HA configuration or raw JWTs.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Relevant HA log entries and browser console errors. Remove secrets, tokens, cookies, email addresses and other personal data.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Browser or companion app version, screenshots, upgrade history or anything else that helps reproduce the issue. Redact personal data in screenshots.
