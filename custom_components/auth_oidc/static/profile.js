@@ -100,10 +100,13 @@ class AuthOIDCProfile extends HTMLElement {
     root.getElementById("rbac").textContent = profile.rbac_enabled ? "Dashboard RBAC is enabled." : "Dashboard RBAC is disabled; existing HA permissions apply.";
     this.tags("groups", profile.oidc_groups);
     root.getElementById("group-status").textContent = profile.oidc_status === "login_required"
-      ? "No OIDC groups have been received since Home Assistant started. Sign out and sign in through OIDC to refresh them."
+      ? "No verified OIDC groups are stored for this account. Sign out and sign in through OIDC to receive them."
       : profile.oidc_status === "not_linked"
         ? "This HA account has no linked OIDC credentials. Direct role assignments can still apply."
-        : profile.oidc_groups.length ? "Groups received at your last successful OIDC sign-in. Membership changes require another OIDC login." : "Your last OIDC sign-in supplied no groups. Check the identity provider’s group mapper.";
+        : profile.oidc_groups.length ? (profile.oidc_groups_source === "persisted" ? "Groups restored from your last verified OIDC sign-in. They remain available after Home Assistant restarts. Membership changes require another OIDC login." : "Groups received at your last successful OIDC sign-in. Membership changes require another OIDC login.") : "Your last OIDC sign-in supplied no groups. Check the identity provider’s group mapper.";
+    if (profile.oidc_verified_at) {
+      root.getElementById("group-status").textContent += ` Verified: ${new Date(profile.oidc_verified_at).toLocaleString()}.`;
+    }
     const roles = root.getElementById("roles");
     roles.replaceChildren();
     for (const role of profile.roles) {

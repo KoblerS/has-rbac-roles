@@ -40,7 +40,7 @@ Backend permission changes take effect on subsequent requests. Panel updates are
 
 Open **My access** in the HA sidebar (or `/oidc-my-access`). This self-service page shows your own OIDC groups, matching RBAC roles and assignment sources, current HA permissions and allowed dashboards. Click **Refresh** after editing roles or signing in again.
 
-Groups reflect the last successful OIDC sign-in during this HA runtime. The page distinguishes a missing fresh login, an account without OIDC credentials, and a successful login that supplied no groups. It also indicates when an allowed dashboard is hidden by HA's administrator-only or sidebar setting.
+Groups reflect the last verified OIDC sign-in and survive HA restarts. The page distinguishes a missing fresh login, an account without OIDC credentials, and a successful login that supplied no groups. It also indicates when an allowed dashboard is hidden by HA's administrator-only or sidebar setting.
 
 The page is available to non-admin users even when no dashboards are assigned. Its authenticated WebSocket command returns only the current user's data and never tokens, client secrets or other users' profiles. It is a dedicated sidebar page, not a modification of Home Assistant's built-in profile screen.
 
@@ -50,7 +50,7 @@ The role editor offers **Dashboard only**, **Read only**, **User** and **Adminis
 
 The highest matching scope wins: Administrator → User → Read only. The owner and system-generated users are excluded. Administrator grants full HA access and bypasses dashboard restrictions. Read only uses HA's built-in read-only group to deny control operations. Group-based scopes are applied at OIDC login; direct assignments and role edits are applied immediately.
 
-Original HA groups are saved before changes. Removing all applicable scoped roles or disabling RBAC restores them. Existing group-managed users remain read-only after a restart until OIDC membership is known again. Original HA administrator assignments can therefore return when scoped role management ends. Keep these baseline permissions consistent with the access you intend.
+Original HA groups are saved before changes. Removing all applicable scoped roles or disabling RBAC restores them. If no verified membership exists yet, existing group-managed users remain read-only until an OIDC login supplies it. Normal restarts restore the saved membership. Original HA administrator assignments can therefore return when scoped role management ends. Keep these baseline permissions consistent with the access you intend.
 
 ## OIDC groups and Home Assistant roles
 
@@ -58,7 +58,7 @@ Original HA groups are saved before changes. Removing all applicable scoped role
 
 Dashboard roles are independent of these HA roles. For example, user access groups may be `family` and `visitors`, while dashboard role `Guest` is assigned to OIDC group `visitors` and only permits `dashboard-guest`.
 
-Groups are taken directly from validated OIDC login details, using the provider's configured group claim. No optional adapter or second plugin is needed. Membership metadata is kept in memory: users must sign in through OIDC again after a HA restart or upgrade. Group changes refresh at the next OIDC login; refreshing HA access tokens does not query your identity provider. Manual dashboard assignments continue independently.
+Groups are taken directly from validated OIDC login details, using the provider's configured group claim. No optional adapter or second plugin is needed. Verified group names and their verification time are stored in `/config/.storage/auth_oidc.group_memberships`, bound to the provider, client and OIDC subject. They are restored before scoped roles are applied at startup. Raw JWTs and OIDC access/refresh tokens are not saved. After installing this feature, sign in through OIDC once to seed the cache; later restarts do not require another login. Group changes refresh at the next OIDC login; refreshing HA access tokens does not query your identity provider. Manual dashboard assignments continue independently.
 
 ## Upgrade from the original OIDC plugin and standalone Dashboard RBAC
 

@@ -8,11 +8,33 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 
 from .rbac import KEY, groups_for_user, groups_known
+from .rbac.metadata import user_details
 
 if TYPE_CHECKING:
     import probatio as vol
 else:
     import voluptuous as vol
+
+
+def membership_info(hass, user):
+    """Describe whether memberships came from this runtime or durable storage."""
+    metadata = list(user_details(hass, user))
+    source = (
+        "live"
+        if any(item.get("groups_source") == "live" for item in metadata)
+        else "persisted"
+        if any(item.get("groups_source") == "persisted" for item in metadata)
+        else "none"
+    )
+    verified_at = max(
+        (
+            value
+            for item in metadata
+            if isinstance(value := item.get("verified_at"), str)
+        ),
+        default=None,
+    )
+    return {"oidc_groups_source": source, "oidc_verified_at": verified_at}
 
 
 @callback
@@ -83,6 +105,7 @@ def websocket_profile(hass, connection, message):
             "ha_groups": sorted(group.id for group in user.groups),
             "oidc_groups": sorted(groups),
             "oidc_status": status,
+            **membership_info(hass, user),
             "rbac_enabled": policy is not None and policy.enabled,
             "roles": roles,
             "dashboards": sorted(dashboards, key=lambda item: item["title"]),
@@ -110,7 +133,7 @@ async def async_setup_profile(hass):
         webcomponent_name="auth-oidc-profile",
         sidebar_title="My access",
         sidebar_icon="mdi:account-key-outline",
-        module_url="/static/auth_oidc/profile.js?v=0.4.3",
+        module_url="/static/auth_oidc/profile.js?v=0.4.6",
         require_admin=False,
     )
     hass.data["auth_oidc_profile_registered"] = True

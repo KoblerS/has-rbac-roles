@@ -134,6 +134,9 @@ async def _register_oidc_provider(
     hass.auth._providers = providers
     # pylint: enable=protected-access
 
+    manager = hass.data.get("auth_oidc_scope_manager")
+    if manager is not None:
+        await manager.async_reconcile()
     _LOGGER.info("Registered OIDC provider")
     return provider, has_trusted_networks_provider_first
 

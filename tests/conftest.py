@@ -28,3 +28,13 @@ def completed_onboarding():
         "homeassistant.components.onboarding.async_is_user_onboarded", return_value=True
     ):
         yield
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items):
+    """Keep auth deadlines deterministic when the host clock jumps during tests."""
+    for item in items:
+        if item.get_closest_marker("freeze_time") is None:
+            item.add_marker(
+                pytest.mark.freeze_time(real_asyncio=True, ignore=["asyncio"])
+            )

@@ -3,7 +3,27 @@
 
 def user_details(hass, user):
     """Yield current metadata for credentials owned by the active provider."""
-    for provider in hass.auth.auth_providers:
+    active = [
+        provider
+        for provider in hass.auth.auth_providers
+        if provider.type == "auth_oidc"
+    ]
+    if not active:
+        cache = hass.data.get("auth_oidc_startup_memberships")
+        if cache is not None:
+            for credential in user.credentials:
+                if (
+                    credential.auth_provider_type == "auth_oidc"
+                    and credential.auth_provider_id == "default"
+                ):
+                    snapshot = cache.get(credential.data.get("sub"))
+                    yield (
+                        {**snapshot, "groups_source": "persisted"}
+                        if "groups" in snapshot
+                        else {}
+                    )
+        return
+    for provider in active:
         if provider.type != "auth_oidc":
             continue
         for credential in user.credentials:

@@ -68,6 +68,7 @@ class LiveOIDC:
         # Requests already running retain their old client, but cannot finish
         # because their state no longer exists.
         self.states.clear_pending_logins()
+        self.provider.update_membership_context(config)
         self.client = replacement
         self.config = deepcopy(config)
         for view in self.views:

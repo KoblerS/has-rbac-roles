@@ -70,3 +70,11 @@ test("discards stale responses after account or connection changes", async () =>
   const pending = panel.refresh(); panel._request++; panel._clear(); finish(data()); await pending;
   assert.equal(elements.get("name").textContent, "");
 });
+
+test("shows restored memberships and their verification time", () => {
+  const { panel, elements } = createPanel();
+  panel.renderProfile({ ...data(), oidc_groups_source: "persisted", oidc_verified_at: "2026-12-29T20:00:00Z" });
+  assert.match(elements.get("group-status").textContent, /restored.*verified OIDC/);
+  assert.match(elements.get("group-status").textContent, /Verified:/);
+  assert.equal(elements.get("groups").children[0].textContent, "wirte");
+});

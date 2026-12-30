@@ -35,6 +35,7 @@ from .config.const import (
     FEATURES_AUTOMATIC_USER_LINKING,
     FEATURES_REQUIRE_EXISTING_USER,
 )
+from .stores.memberships import MembershipCache
 from .stores.state_store import StateStore
 from .tools.helpers import get_state_id
 from .tools.types import UserDetails
@@ -92,7 +93,9 @@ class OpenIDAuthProvider(AuthProvider):
         )
 
         self._user_meta: dict[str, UserDetails] = {}
+        self._meta_context: dict[str, str] = {}
         self._state_store = state_store
+        self._memberships = MembershipCache(hass, config)
 
         features = config.get(
             FEATURES,
@@ -116,6 +119,7 @@ class OpenIDAuthProvider(AuthProvider):
 
     async def async_initialize(self) -> None:
         """Initialize the auth provider, called once from the integration's setup."""
+        await self._memberships.async_load()
         self.hass.bus.async_listen(EVENT_USER_ADDED, self.async_user_created)
 
     def is_trusted_network_host(self) -> bool:
@@ -212,8 +216,26 @@ class OpenIDAuthProvider(AuthProvider):
         return self.is_login_ready()
 
     def dashboard_user_details(self, subject):
-        """Expose validated in-memory group metadata for dashboard authorization."""
-        return self._user_meta.get(subject, {})
+        """Expose fresh or persisted verified groups for the same OIDC subject."""
+        live = self._user_meta.get(subject, {})
+        snapshot = self._memberships.get(subject)
+        if (
+            "groups" in live
+            and self._meta_context.get(subject, self._memberships.context)
+            == self._memberships.context
+        ):
+            return {
+                **live,
+                "groups_source": "live",
+                "verified_at": snapshot.get("verified_at"),
+            }
+        if "groups" in snapshot:
+            return {**snapshot, "groups_source": "persisted"}
+        return {}
+
+    def update_membership_context(self, config):
+        """Prevent sharing memberships across providers, clients or group claims."""
+        self._memberships.set_context(config)
 
     def get_subject(self, state_id: str, ip: str | None) -> str | None:
         """Retrieve user from the state_id, return subject and save meta
@@ -225,6 +247,9 @@ class OpenIDAuthProvider(AuthProvider):
 
         sub = user_data["sub"]
         self._user_meta[sub] = user_data
+        self._meta_context[sub] = self._memberships.context
+        if "groups" in user_data:
+            self._memberships.update(sub, user_data["groups"])
         self.hass.bus.async_fire("auth_oidc_groups_updated")
         return sub
 
@@ -373,6 +398,14 @@ class OpenIDAuthProvider(AuthProvider):
         """Return a flow to login."""
         return OpenIdLoginFlow(self)
 
+    def _ensure_login_context(self, subject):
+        """Reject a pending sign-in if the identity-provider context changed."""
+        if (
+            self._meta_context.get(subject, self._memberships.context)
+            != self._memberships.context
+        ):
+            raise InvalidAuthError("OIDC configuration changed; start a new sign-in")
+
     async def async_get_or_create_credentials(
         self, flow_result: Mapping[str, str]
     ) -> Credentials:
@@ -387,11 +420,15 @@ class OpenIDAuthProvider(AuthProvider):
             "Logged in user through OIDC: %s, %s", meta["sub"], meta["display_name"]
         )
 
+        self._ensure_login_context(sub)
+        await self._memberships.async_save()
+        self._ensure_login_context(sub)
         credential = await self._async_find_credential(sub)
         if credential is not None:
             manager = self.hass.data.get("auth_oidc_scope_manager")
             if manager is not None:
                 await manager.async_reconcile()
+            self._ensure_login_context(sub)
             return credential
 
         user = await self._async_find_linkable_user(meta["username"])
@@ -426,6 +463,7 @@ class OpenIDAuthProvider(AuthProvider):
             await self.store.async_link_user(user, credential)
 
         # If the credential is still new, HA will automatically create a new user.
+        self._ensure_login_context(sub)
         return credential
 
     async def async_user_meta_for_credentials(
@@ -437,6 +475,7 @@ class OpenIDAuthProvider(AuthProvider):
         """
 
         sub = credentials.data["sub"]
+        self._ensure_login_context(sub)
         meta = self._user_meta.get(sub, {})
 
         role = meta.get("role")

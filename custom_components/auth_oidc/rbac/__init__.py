@@ -7,6 +7,7 @@ from homeassistant.const import EVENT_PANELS_UPDATED
 from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryError
 
+from ..stores.memberships import MembershipCache
 from .metadata import user_details
 from .policy import Policy, wrap_handler
 from .scopes import ScopeManager
@@ -57,6 +58,9 @@ async def async_setup_rbac(hass, entry):
         hass.config_entries.async_update_entry(
             entry, options={**entry.options, "rbac": settings}
         )
+    startup_cache = MembershipCache(hass, dict(entry.data))
+    await startup_cache.async_load()
+    hass.data["auth_oidc_startup_memberships"] = startup_cache
     registry = hass.data.get("websocket_api", {})
     if any(
         command not in registry
@@ -87,7 +91,6 @@ async def async_setup_rbac(hass, entry):
         hass.bus.async_listen("auth_oidc_groups_updated", update_scopes)
     )
     entry.async_on_unload(entry.add_update_listener(async_update_options))
-    await manager.async_reconcile()
     hass.bus.async_fire(EVENT_PANELS_UPDATED)
     _LOGGER.warning(
         "Dashboard RBAC uses internal HA APIs; entity and service permissions are unaffected"
